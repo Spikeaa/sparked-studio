@@ -530,3 +530,6 @@ label.btn { cursor: pointer; }
 .ipick:first-child { padding-left: 12px; }
 .ipick img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
 .ipick.on { background: #fff; border-color: var(--berry); color: var(--ink); font-weight: 600; }
+
+/* ---------- guide ---------- */
+.guide-frame { width: 100%; height: calc(100vh - 80px); border: 0; border-radius: 20px; background: #FBF7F4; box-shadow: var(--shadow); }

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sparked Studio: your guide</title>
+<link rel="icon" href="img/icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #1C2B4A; --muted: #5C6B8A; --berry: #B2345E; --blush: #FCEEF2; --line: #F0E7E1; --bg: #FBF7F4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 Inter, system-ui, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 40px 28px 60px; }
+  h1 { font: 600 44px/1.1 "Cormorant Garamond", serif; margin: 0 0 6px; }
+  h1 i { color: var(--berry); font-weight: 500; }
+  .lead { color: var(--muted); margin: 0 0 28px; font-size: 16px; }
+  h2 { font: 600 26px/1.2 "Cormorant Garamond", serif; margin: 30px 0 8px; display: flex; align-items: center; gap: 12px; }
+  h2 .n { width: 30px; height: 30px; border-radius: 50%; background: var(--berry); color: #fff; font: 600 15px/30px Inter, sans-serif; text-align: center; flex: none; }
+  p, li { margin: 0 0 6px; }
+  ul { padding-left: 20px; margin: 4px 0 8px; }
+  b { font-weight: 600; }
+  .box { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; margin: 12px 0; }
+  .week { background: var(--blush); border: 0; }
+  .week ol { margin: 6px 0 0; padding-left: 20px; }
+  .tip { color: var(--muted); font-size: 13.5px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .print { position: fixed; top: 18px; right: 18px; border: 0; background: var(--berry); color: #fff; font: 600 13px Inter, sans-serif; padding: 9px 16px; border-radius: 999px; cursor: pointer; }
+  @media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
+  @media print {
+    body { background: #fff; font-size: 12.5px; }
+    main { padding: 0; max-width: none; }
+    .print { display: none; }
+    h1 { font-size: 34px; }
+    h2 { font-size: 21px; margin-top: 18px; break-after: avoid; }
+    .box { break-inside: avoid; padding: 10px 14px; }
+  }
+</style>
+</head>
+<body>
+<button class="print" onclick="window.print()">Print this guide</button>
+<main>
+  <h1>Your <i>Sparked Studio</i></h1>
+  <p class="lead">It writes, designs and posts your content, in your voice and your colours, and gets to know your taste the more you use it. Open it from the <b>Sparked Studio</b> icon on your desktop.</p>
+
+  <div class="box week">
+    <b>A good weekly routine (about 20 minutes)</b>
+    <ol>
+      <li><b>Create</b> 6 to 10 posts for the week.</li>
+      <li><b>Review</b> them: approve the ones you love, and tell it why about the others.</li>
+      <li>That's it. Approved posts go out on their own at their times, even when your computer is off.</li>
+    </ol>
+  </div>
+
+  <h2><span class="n">1</span>Make posts</h2>
+  <p>On <b>Create</b>: choose how many posts, images, reels or a mix, and what to include (quotes, advice, an event, a client's kind words and so on). Add your own topics with <b>+ Add your own</b>.</p>
+  <ul>
+    <li><b>Anything specific?</b> Write an idea, a theme or even a look: <i>"Christmas loneliness"</i>, <i>"make it feel like a film poster"</i>.</li>
+    <li><b>Style:</b> leave it on <b>My style</b>, and it uses what it has learned about you. Change anything for just this batch.</li>
+    <li><b>Make it like:</b> pick one of your inspiration examples, and this batch's reels follow its style.</li>
+  </ul>
+  <p>Press <b>Create</b>. The writing takes about a minute; each reel takes a few minutes to make. You can carry on doing other things.</p>
+
+  <h2><span class="n">2</span>Review: this is how it learns</h2>
+  <p>Open each post on <b>Review</b>. You can:</p>
+  <ul>
+    <li><b>Approve</b> it. It goes onto the calendar at the next free time.</li>
+    <li><b>Ask Claude to change</b> it, in your own words (<i>"shorter, and a softer pink"</i>).</li>
+    <li><b>Edit it myself:</b> change words, photos, music or design directly.</li>
+    <li><b>Skip</b> it, and say why if you can. It learns from that.</li>
+  </ul>
+  <p>Under every post: <b>"How do you feel about this one?"</b> Tap 👍 or 👎 and say why (press the microphone and just talk). It shows you what it understood, e.g. <i>"Got it: slower pace · more magazine look"</i>. Tap × on anything it got wrong.</p>
+  <div class="two">
+    <div class="box"><b>🎵 Instagram music</b><br><span class="tip">On a reel, choose a licensed track from Instagram's own library (it suggests some that fit). Instagram adds it when the reel is posted.</span></div>
+    <div class="box"><b>⬇ Download</b><br><span class="tip">Save any post to your computer. Reels can also be saved without sound, if you'd like to add music yourself.</span></div>
+  </div>
+
+  <h2><span class="n">3</span>The calendar and posting</h2>
+  <ul>
+    <li><b>Calendar</b> shows when each approved post goes out. Drag a post to another day to move it.</li>
+    <li>Posts go to Instagram, Facebook, LinkedIn and TikTok through <b>Zernio</b> (set up once in <b>Settings</b>).</li>
+    <li>Each approved post shows <b>✓ Scheduled</b>, then <b>✓ Posted</b> with links. If one says <b>Not posted</b>, it tells you why, with <b>Try again</b>.</li>
+  </ul>
+
+  <h2><span class="n">4</span>Teach it about you</h2>
+  <div class="two">
+    <div class="box"><b>Voice of Anna</b><br><span class="tip">Talk to it like an assistant: a story from your week, an opinion, something you'd love a post about, something you never want said.</span></div>
+    <div class="box"><b>My business</b><br><span class="tip">Your services, prices, website, events and clients' kind words. Keep it up to date; it never makes facts up.</span></div>
+    <div class="box"><b>My media</b><br><span class="tip"><b>Your photos and videos</b> (events, venues, you at work) are used in posts. <b>Inspiration</b>: screenshots or videos of posts you love, whose style your reels follow.</span></div>
+    <div class="box"><b>My style</b><br><span class="tip">Everything it has learned about your taste: designs, colours, feel, pace, music, your logo. Change anything; undo anything.</span></div>
+  </div>
+
+  <h2><span class="n">5</span>If something isn't right</h2>
+  <ul>
+    <li>A <b>note in the corner</b> tells you about any problem and what to do (for example <i>"Open Claude and sign in again"</i>).</li>
+    <li><b>Help &amp; changes:</b> say what's broken or what you'd like changed. Your Claude fixes it on your computer. It saves a copy first, checks everything works, and puts it all back if not. You can always <b>undo</b> the last change.</li>
+    <li>If the studio won't open: restart the computer and try the icon again. Still stuck? Send your developer the file <b>data\logs\studio.log</b> from the Sparked Studio folder.</li>
+  </ul>
+
+  <div class="box">
+    <b>Good to know</b>
+    <ul class="tip">
+      <li>It uses your own Claude account, signed in on this computer. Making posts and changes uses some of your Claude plan.</li>
+      <li>Everything stays on your computer except the posts you approve. It keeps a daily backup of what you've taught it.</li>
+      <li>Only add photos you're happy to post publicly, and never clients without their permission.</li>
+      <li>The more you tell it (a 👍, a 👎, a reason), the faster it learns your taste.</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>

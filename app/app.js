@@ -121,7 +121,7 @@ function paint() {
 function renderView() {
   const m = $("#main");
   m.dataset.view = view;
-  m.innerHTML = { create: createView, review: reviewView, approved: approvedView, calendar: calendarView, voice: voiceView, style: styleView, settings: settingsView, media: mediaView, business: businessView, help: helpView }[view]();
+  m.innerHTML = { create: createView, review: reviewView, approved: approvedView, calendar: calendarView, voice: voiceView, style: styleView, settings: settingsView, media: mediaView, business: businessView, help: helpView, guide: guideView }[view]();
   updateView();
 }
 
@@ -899,6 +899,12 @@ function paintHealth() {
     .map((h) => `<div class="hitem ${h.level}"><b>${h.level === "error" ? "⚠ " : ""}${esc(h.text)}</b><span>${esc(h.fix)}</span></div>`)
     .join("")}`;
   box.hidden = false;
+}
+
+/* ---------------- guide ---------------- */
+
+function guideView() {
+  return `<iframe class="guide-frame" src="guide.html" title="Your guide"></iframe>`;
 }
 
 /* ---------------- help & changes ---------------- */

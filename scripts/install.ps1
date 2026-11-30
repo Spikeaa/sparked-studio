@@ -2,13 +2,14 @@
 # Checks what the studio needs, installs its parts, and adds a "Sparked Studio" icon to the desktop and Start menu.
 #   -Autostart   also start the studio quietly when the computer starts (recommended on Anna's computer)
 #   -NoOpen      don't open the studio at the end
-param([switch]$Autostart, [switch]$NoOpen)
+#   -CheckOnly   only check and install the parts (no icons, nothing opened): for testing a fresh copy
+param([switch]$Autostart, [switch]$NoOpen, [switch]$CheckOnly)
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
 function Say($text, $colour = "Gray") { Write-Host $text -ForegroundColor $colour }
-function Stop-With($text) { Say "`n$text" Red; Read-Host "`nPress Enter to close"; exit 1 }
+function Stop-With($text) { Say "`n$text" Red; if (-not $CheckOnly) { Read-Host "`nPress Enter to close" }; exit 1 }
 
 Say "`nSparked Studio: setting up`n" Magenta
 
@@ -36,6 +37,8 @@ if (-not (Test-Path "$root\node_modules\remotion")) {
 }
 Say "  OK  Studio parts" Green
 New-Item -ItemType Directory -Force "$root\data" | Out-Null
+
+if ($CheckOnly) { Say "`nChecks passed. (Check-only: no icons added.)`n" Magenta; exit 0 }
 
 # 5. Icons
 $shell = New-Object -ComObject WScript.Shell
