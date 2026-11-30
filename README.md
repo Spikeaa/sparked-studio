@@ -7,17 +7,44 @@ Everything runs on this computer. Claude writes the posts using Anna's own Claud
 ## What it needs
 
 - **The Claude desktop app, signed in to Anna's own Claude account (Pro or Max).** The studio uses the Claude Code program that comes with it, or any `claude` command on the PATH. The studio never sees or stores her Claude login.
-- **Node.js 20 or newer.**
+- **Node.js 20.19 or newer.**
+- **Git**, for Help & changes (every change is saved first so it can be put back).
 - **Internet**, for Claude and the brand fonts.
 
-## Start it
+## Install it (Windows)
 
-Double-click **`Start Sparked Studio.bat`**.
-- The first run installs everything, which takes a few minutes.
-- After that it opens http://localhost:3210 in the browser.
-- Keep the black window open while you use the studio. Closing it stops the studio.
+1. Copy the folder to the computer, or `git clone` it from the private repository.
+2. Double-click **`Install Sparked Studio.bat`**. It:
+   - checks Node.js, Git and Claude
+   - installs the studio's parts (a few minutes the first time)
+   - adds a **Sparked Studio** icon to the desktop and Start menu
+   - makes the studio start quietly with the computer
+3. Open it from the desktop icon. It opens in its own window, without browser bars.
 
-On Mac or Linux, run `npm install` once, then `npm start` each time.
+To install without starting with the computer, run `scripts\install.ps1` without `-Autostart`. `Start Sparked Studio.bat` opens it too.
+
+**Behind the icon:**
+- **`scripts/open-studio.vbs`** starts the studio if it isn't running, then opens Microsoft Edge in app mode at http://127.0.0.1:3210.
+- **`scripts/launcher.mjs`** keeps it running. It restarts the studio after a change is applied or undone (exit code 75), and after a crash. After 5 crashes in 2 minutes it stops and writes the reason to `data/launcher.json`.
+- **The log** is in `data/logs/studio.log`.
+
+**Mac or Linux:** run `npm install` once, then `node scripts/launcher.mjs`, and open http://127.0.0.1:3210. There's no installer for these yet.
+
+## Looking after itself
+
+- **Help & changes.** Anna types or says what's broken, or what she'd like changed (`server/fixer.mjs`). The Claude signed in on her computer then changes the studio itself:
+  1. **Snapshot:** the code is committed to git first.
+  2. **Change:** Claude Code edits the studio's own files. It runs in this folder with file edits allowed and can run only `npm run check:quick` and `node --check`. It has no web access and no git, and her data is never touched.
+  3. **Self-test:** the full self-test runs.
+  4. **Keep or put back:** if the test passes, the change is committed and the app restarts with it. If it fails, `git reset --hard` puts the code back exactly.
+  - The latest change can be undone from the page. History is kept in `data/changes.json`.
+  - Uses her Claude plan. Tested: a small change applied in 46 s, then undone. A forced test failure was put back with nothing left over (create `data/force-selftest-fail` to try that path).
+- **Self-test.** `npm run check` (or `check:quick`, without renders):
+  - type-checks the designs and syntax-checks the server and app
+  - starts a second copy of the app on a spare port, using a copy of the data
+  - renders an image, a carousel slide and a frame of each reel design
+- **Health banner.** Plain-English warnings with a one-line fix: Claude missing, low disk space, Zernio not connected, Git missing (`server/health.mjs`).
+- **Backups.** Every day, `data/*.json` and her logo are copied to `data/backups/YYYY-MM-DD`; the last 14 days are kept. Finished files of posts skipped more than 30 days ago are removed to save space.
 
 ## How it works
 
