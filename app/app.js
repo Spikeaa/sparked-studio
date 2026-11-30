@@ -62,15 +62,25 @@ async function call(method, url, body) {
 }
 
 let pollTimer;
+let startedAt = null;
+let offline = false;
 async function refresh() {
   clearTimeout(pollTimer);
   try {
     S = await call("GET", "/api/state");
+    // the studio restarted (after a change was kept or undone): load the new version of the screens
+    if (startedAt && S.startedAt !== startedAt) return location.reload();
+    startedAt = S.startedAt;
+    if (offline) toast("Back again");
+    offline = false;
     paint();
   } catch (e) {
-    console.warn(e);
+    if (!offline) toast("Sparked Studio is restarting…");
+    offline = true;
+    pollTimer = setTimeout(refresh, 1500);
+    return;
   }
-  const working = S.busy || S.posts.some((p) => PENDING.includes(p.status)) || S.batches.some((b) => b.status === "working" || b.status === "rendering") || (S.mine || []).some((m) => m.status !== "ready" && m.status !== "failed") || uploading > 0;
+  const working = (S.changes || []).some((c) => ["queued", "snapshot", "working", "testing"].includes(c.status)) || S.busy || S.posts.some((p) => PENDING.includes(p.status)) || S.batches.some((b) => b.status === "working" || b.status === "rendering") || (S.mine || []).some((m) => m.status !== "ready" && m.status !== "failed") || uploading > 0;
   pollTimer = setTimeout(refresh, working ? 2000 : 10000);
 }
 
@@ -99,6 +109,8 @@ function paint() {
   nr.textContent = review;
   $("#n-approved").textContent = S.posts.filter((p) => p.status === "approved").length || "";
   $("#n-test").hidden = S.posting?.mode !== "test";
+  $("#n-help").hidden = !(S.changes || []).some((c) => ["queued", "snapshot", "working", "testing"].includes(c.status));
+  paintHealth();
   $$("#nav a[data-view]").forEach((a) => a.classList.toggle("on", a.dataset.view === view));
 
   if (!$("#main").dataset.view || $("#main").dataset.view !== view) renderView();
@@ -109,7 +121,7 @@ function paint() {
 function renderView() {
   const m = $("#main");
   m.dataset.view = view;
-  m.innerHTML = { create: createView, review: reviewView, approved: approvedView, calendar: calendarView, voice: voiceView, style: styleView, settings: settingsView, media: mediaView, business: businessView }[view]();
+  m.innerHTML = { create: createView, review: reviewView, approved: approvedView, calendar: calendarView, voice: voiceView, style: styleView, settings: settingsView, media: mediaView, business: businessView, help: helpView }[view]();
   updateView();
 }
 
@@ -130,6 +142,7 @@ function updateView() {
   if (view === "style") $("#style-body").innerHTML = styleBody();
   if (view === "media" && !$("#media-body").contains(document.activeElement)) $("#media-body").innerHTML = mediaBody();
   if (view === "business" && !bizDirty && !$("#biz-body").contains(document.activeElement)) $("#biz-body").innerHTML = businessBody();
+  if (view === "help") $("#help-history").innerHTML = helpHistory();
   if (view === "settings" && !$("#settings-body").contains(document.activeElement)) $("#settings-body").innerHTML = settingsBody();
   if ((view === "approved" || view === "calendar") && $("#test-banner")) $("#test-banner").innerHTML = testBanner();
 }
@@ -853,6 +866,85 @@ function testBanner() {
       : "";
 }
 
+/* ---------------- health ---------------- */
+
+let healthHidden = "";
+function paintHealth() {
+  const box = $("#health");
+  const list = (S.health || []).filter((h) => h.level !== "info");
+  if (!list.length || JSON.stringify(S.health || []) === healthHidden) return (box.hidden = true);
+  box.innerHTML = `<button class="mini-x" data-health-x title="Hide">×</button>${list
+    .map((h) => `<div class="hitem ${h.level}"><b>${h.level === "error" ? "⚠ " : ""}${esc(h.text)}</b><span>${esc(h.fix)}</span></div>`)
+    .join("")}`;
+  box.hidden = false;
+}
+
+/* ---------------- help & changes ---------------- */
+
+const CHANGE_STEP = {
+  queued: "Waiting its turn…",
+  snapshot: "Saving a copy of the studio first…",
+  working: "Claude is working on it. This usually takes 2 to 10 minutes; you can carry on meanwhile.",
+  testing: "Checking everything still works…",
+};
+const CHANGE_DONE = {
+  applied: ["Done", "ok"],
+  "no-change": ["Nothing changed", "info"],
+  "rolled-back": ["Put back as it was", "warn"],
+  failed: ["Didn't work", "warn"],
+  undone: ["Undone", "info"],
+};
+
+function helpView() {
+  const examples = [
+    "The calendar won't let me move a post to Sunday",
+    "Add a button to make a copy of a post",
+    "Make the captions a bit shorter by default",
+    "The Create button does nothing when I press it",
+  ];
+  return `<header class="page"><div><h1>Help &amp; <i>changes</i></h1><p>Tell me if something's broken or you'd like something changed. Claude will fix it on this computer.</p></div></header>
+  <div class="row st-cols">
+    <div class="card">
+      <h2>What would you like?</h2><div class="sub">Type it, or press the microphone and just say it.</div>
+      <div class="fb-say"><textarea id="help-text" rows="4" placeholder="e.g. When I approve a reel, the time on the calendar is wrong…"></textarea>
+        <button class="mic small" data-mic="help-text" title="Say it"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg></button></div>
+      <div class="ev-chips" style="margin:10px 0 14px"><span>For example:</span>${examples.map((x) => `<button class="chip" data-helpex="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+      <button class="btn" data-help="send">Send to Claude</button>
+    </div>
+    <div class="card">
+      <h2>How it stays safe</h2>
+      <ol class="steps">
+        <li><b>A copy is saved first,</b> so nothing can be lost.</li>
+        <li><b>Your Claude makes the change</b> to the studio only, never your posts, notes or photos.</li>
+        <li><b>The studio checks itself:</b> it starts up and makes sample posts and reels.</li>
+        <li><b>If anything fails, it's put back</b> exactly as it was. If it works, the studio restarts with the change.</li>
+        <li>You can always <b>undo</b> the last change below.</li>
+      </ol>
+      <div class="hint">It uses your Claude plan. Small fixes work best; for big new features, ask your developer.</div>
+    </div>
+  </div>
+  <div class="card"><h2>Your requests</h2><div id="help-history"></div></div>`;
+}
+
+function helpHistory() {
+  const list = [...(S.changes || [])].reverse();
+  if (!list.length) return `<div class="hint">Nothing yet.</div>`;
+  const latestApplied = list.find((c) => c.status === "applied")?.id;
+  return list
+    .map((c) => {
+      const busy = CHANGE_STEP[c.status];
+      const [label, cls] = CHANGE_DONE[c.status] || [c.status, "info"];
+      const when = new Date(c.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      return `<div class="chg">
+        <div class="chg-head"><span class="when-sm">${when}</span>${busy ? `<span class="chg-state busy"><span class="spin-sm"></span>${busy}</span>` : `<span class="chg-state ${cls}">${label}</span>`}</div>
+        <div class="said">“${esc(c.request)}”</div>
+        ${c.summary ? `<div class="chg-sum">${esc(c.summary)}</div>` : ""}
+        ${c.status === "applied" && c.id === latestApplied ? `<button class="btn small ghost" data-help="undo" data-id="${c.id}">Undo this change</button>` : ""}
+      </div>`;
+    })
+    .join("");
+}
+
 /* ---------------- carousels ---------------- */
 
 function carouselViewer(p) {
@@ -1512,7 +1604,7 @@ async function act(fn, ok) {
 const approve = (id, extra = {}) => act(() => call("POST", `/api/posts/${id}/approve`, extra), "Approved and added to the calendar");
 
 document.addEventListener("click", async (e) => {
-  const t = e.target.closest("[data-tidy],[data-biz],[data-evpick],[data-mine-del],[data-igm],[data-igm-use],[data-igq],[data-pmode],[data-pkey-save],[data-pkey-remove],[data-pcheck],[data-logo-remove],[data-fb],[data-undo],[data-forget-note],[data-st],[data-play],[data-style-reset],[data-mic],[data-send],[data-delnote],[data-addnote],[data-delpillar],[data-addpillar],[data-style],[data-pick],[data-additem],[data-rmitem],[data-act],[data-go],[data-m],[data-tab],[data-plat],[data-week],[data-addslot],[data-add],[data-rm],[data-forget],#nav a[data-view],#format button,#mix .chip,#rtabs button,#gen-btn,#save-taste");
+  const t = e.target.closest("[data-help],[data-helpex],[data-health-x],[data-tidy],[data-biz],[data-evpick],[data-mine-del],[data-igm],[data-igm-use],[data-igq],[data-pmode],[data-pkey-save],[data-pkey-remove],[data-pcheck],[data-logo-remove],[data-fb],[data-undo],[data-forget-note],[data-st],[data-play],[data-style-reset],[data-mic],[data-send],[data-delnote],[data-addnote],[data-delpillar],[data-addpillar],[data-style],[data-pick],[data-additem],[data-rmitem],[data-act],[data-go],[data-m],[data-tab],[data-plat],[data-week],[data-addslot],[data-add],[data-rm],[data-forget],#nav a[data-view],#format button,#mix .chip,#rtabs button,#gen-btn,#save-taste");
   if (!t) {
     if (e.target.id === "modal") closeModal();
     return;
@@ -1556,6 +1648,43 @@ document.addEventListener("click", async (e) => {
   if (t.dataset.play) return togglePreview(t.dataset.play);
   // Instagram music
   if (t.dataset.igm || t.dataset.igmUse || t.dataset.igq) return onIgMusic(t);
+
+  // Help & changes
+  if (t.dataset.helpex) {
+    const box = $("#help-text");
+    if (box) (box.value = t.dataset.helpex), box.focus();
+    return;
+  }
+  if (t.dataset.help === "send") {
+    if (rec) rec.stop();
+    const text = ($("#help-text")?.value || "").trim();
+    if (!text) return toast("Tell me what's wrong or what you'd like changed.");
+    t.disabled = true;
+    try {
+      const r = await call("POST", "/api/changes", { request: text });
+      S.changes = r.changes;
+      $("#help-text").value = "";
+      toast("On it. You can carry on using the studio.");
+    } catch (err) {
+      toast(err.message);
+    }
+    t.disabled = false;
+    return updateView();
+  }
+  if (t.dataset.help === "undo") {
+    if (!confirm("Undo this change? The studio will go back to how it was before it, and restart.")) return;
+    try {
+      S.changes = (await call("POST", `/api/changes/${t.dataset.id}/undo`)).changes;
+      toast("Undone. Restarting…");
+    } catch (err) {
+      toast(err.message);
+    }
+    return updateView();
+  }
+  if (t.dataset.healthX !== undefined) {
+    healthHidden = JSON.stringify(S.health || []);
+    return paintHealth();
+  }
 
   // Voice of Anna tidy-up
   if (t.dataset.tidy) {

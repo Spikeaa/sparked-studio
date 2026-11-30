@@ -4,6 +4,7 @@ import { AdviceList, ClientSeeking, Carousel, EventFlyer, Testimonial, QuoteCrea
 import { CalmStatReel, QuoteReel, calmStatFrames, quoteReelFrames } from "./reels";
 import { paceFactor } from "./brand";
 import { StoryReel, storyFrames } from "./story";
+import { AppIcon } from "./icon";
 
 // Composition ids must match library/templates.json. Default props are examples for the Remotion preview only.
 export const RemotionRoot: React.FC = () => (
@@ -116,6 +117,7 @@ export const RemotionRoot: React.FC = () => (
           page: 0,
         }}
       />
+      <Still id="app-icon" component={AppIcon} width={256} height={256} />
     </Folder>
     <Folder name="Reels">
       <Composition

@@ -500,3 +500,23 @@ label.btn { cursor: pointer; }
 
 .tidy-bar { display: flex; align-items: center; gap: 12px; margin: 4px 0 16px; flex-wrap: wrap; }
 .tidy-bar .hint { flex: 1; min-width: 260px; }
+
+/* ---------- help & changes ---------- */
+.chg { border-top: 1px solid var(--line); padding: 14px 0; display: flex; flex-direction: column; gap: 6px; }
+.chg:first-child { border-top: 0; }
+.chg-head { display: flex; align-items: center; gap: 10px; }
+.chg-state { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.chg-state.ok { background: var(--greenbg); color: var(--green); }
+.chg-state.warn { background: #FFF6E8; color: #8A5A12; }
+.chg-state.busy { background: var(--blush); color: var(--berry); }
+.chg .said { font-size: 13.5px; font-style: italic; }
+.chg-sum { font-size: 13.3px; color: var(--ink); line-height: 1.5; }
+.chg .btn { align-self: flex-start; }
+
+/* ---------- health banner ---------- */
+.health { position: fixed; right: 18px; bottom: 18px; max-width: 420px; background: #fff; border: 1px solid #F3D9A9; border-radius: 16px; box-shadow: var(--shadow); padding: 14px 40px 14px 16px; display: flex; flex-direction: column; gap: 10px; z-index: 60; }
+.health .mini-x { position: absolute; top: 8px; right: 8px; margin: 0; }
+.hitem { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.hitem b { color: #8A5A12; }
+.hitem.error b { color: #B3261E; }
+.hitem span { color: var(--muted); }

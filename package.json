@@ -10,7 +10,9 @@
   },
   "scripts": {
     "start": "node server/server.mjs",
-    "remotion": "remotion studio remotion/index.ts"
+    "remotion": "remotion studio remotion/index.ts",
+    "check": "node scripts/selftest.mjs",
+    "check:quick": "node scripts/selftest.mjs --quick"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.542",

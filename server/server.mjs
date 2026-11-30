@@ -49,6 +49,15 @@ const keepLesson = (lesson, from) => {
 };
 import { refreshBundle, removeMedia, renderPost, warmUp } from "./render.mjs";
 import { analyseMusic } from "./beats.mjs";
+import { getChanges, requestChange, undoChange as undoCodeChange } from "./fixer.mjs";
+import { backup, cleanUp, health } from "./health.mjs";
+
+const STARTED_AT = new Date().toISOString();
+/** Restart with the new code: the launcher starts the app again straight away (exit code 75). */
+const restart = () => {
+  if (process.env.STUDIO_SUPERVISED === "1") setTimeout(() => process.exit(75), 1500);
+  else console.log("  A change was applied. Restart Sparked Studio to use it.");
+};
 import { getBusiness, markTestimonialUsed, setBusiness } from "./business.mjs";
 import { TMP, addPhoto, addVideo, getMine, removeMine, setDescription, whenLibraryChanges } from "./mine.mjs";
 whenLibraryChanges(refreshBundle);
@@ -86,7 +95,9 @@ const refreshPosting = async () => {
   }
   save();
 };
-setInterval(() => refreshPosting().catch(() => {}), 3 * 60 * 1000);
+// The self-test copy does no background work (no posting checks, tidy-ups or beat analysis).
+const SELFTEST = process.env.STUDIO_SELFTEST === "1";
+if (!SELFTEST) setInterval(() => refreshPosting().catch(() => {}), 3 * 60 * 1000);
 
 const PORT = Number(process.env.PORT || 3210);
 const PLATFORMS = ["instagram", "facebook", "linkedin", "tiktok"];
@@ -426,6 +437,22 @@ const api = async (req, res, url) => {
 
   if (req.method === "PUT" && parts[1] === "business") return send(res, 200, { business: setBusiness(body) });
 
+  // Help & changes: Anna asks, her Claude changes the studio (snapshot, change, self-test, keep or put back)
+  if (req.method === "POST" && parts[1] === "changes" && !parts[2]) {
+    try {
+      return send(res, 200, { change: requestChange(body.request, { queue: enqueue, restart }), changes: getChanges().slice(-30) });
+    } catch (e) {
+      return send(res, 400, { error: e.message });
+    }
+  }
+  if (req.method === "POST" && parts[1] === "changes" && parts[2] && parts[3] === "undo") {
+    try {
+      return send(res, 200, { change: undoCodeChange(parts[2], { restart }), changes: getChanges().slice(-30) });
+    } catch (e) {
+      return send(res, 400, { error: e.message });
+    }
+  }
+
   if (req.method === "PUT" && parts[1] === "mine" && parts[2]) {
     const m = setDescription(parts[2], body.describes);
     return m ? send(res, 200, { item: m }) : send(res, 404, { error: "Not found" });
@@ -449,6 +476,10 @@ const api = async (req, res, url) => {
       posting: { ...publicConfig(), igMusic: igMusicReady() },
       mine: getMine(),
       business: getBusiness(),
+      changes: getChanges().slice(-30),
+      health: health({ posting: publicConfig() }),
+      startedAt: STARTED_AT,
+      supervised: process.env.STUDIO_SUPERVISED === "1",
       pillars: getPillars(),
       customPillars: db.settings.customPillars,
       photos: library.photos,
@@ -891,6 +922,17 @@ server.listen(PORT, "127.0.0.1", () => {
     const cmd = process.platform === "win32" ? `start "" "${link}"` : process.platform === "darwin" ? `open ${link}` : `xdg-open ${link}`;
     exec(cmd);
   }
+  if (SELFTEST) return;
+  const daily = () => {
+    try {
+      backup();
+      if (cleanUp(getDb(), removeMedia)) save();
+    } catch (e) {
+      console.warn("Backup skipped:", e.message);
+    }
+  };
+  daily();
+  setInterval(daily, 24 * 3600 * 1000);
   // Any music track added since last time gets its beat found, so its reels cut on the beat too.
   analyseMusic()
     .then((r) => (r.changed ? refreshBundle() : null))
