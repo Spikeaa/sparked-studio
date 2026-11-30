@@ -16,6 +16,9 @@ const results = [];
 const ok = (name, detail = "") => results.push({ name, ok: true, detail }) && console.log(`✓ ${name}${detail ? ` (${detail})` : ""}`);
 const bad = (name, detail = "") => results.push({ name, ok: false, detail: String(detail).slice(0, 600) }) && console.log(`✗ ${name}: ${String(detail).slice(0, 600)}`);
 
+// For testing the "put it back" path: if this file exists, the self-test always fails.
+if (fs.existsSync(path.join(ROOT, "data", "force-selftest-fail"))) bad("Forced failure", "data/force-selftest-fail exists (used to test that failed changes are put back)");
+
 // 1. code
 {
   const tsc = spawnSync(process.execPath, [path.join(ROOT, "node_modules", "typescript", "bin", "tsc"), "--noEmit", "-p", ROOT], { encoding: "utf8" });
