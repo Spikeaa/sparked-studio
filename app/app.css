@@ -520,3 +520,13 @@ label.btn { cursor: pointer; }
 .hitem b { color: #8A5A12; }
 .hitem.error b { color: #B3261E; }
 .hitem span { color: var(--muted); }
+
+/* ---------- inspiration ---------- */
+.media-use { max-width: 560px; }
+.insp-title { padding: 10px 12px 0; font-size: 13px; font-weight: 600; color: var(--berry); }
+.borrow { margin: 0; padding: 4px 12px 12px 28px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.insp-pick { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
+.ipick { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; background: var(--soft); border: 2px solid transparent; font-size: 12.5px; font-weight: 500; color: var(--muted); min-height: 34px; }
+.ipick:first-child { padding-left: 12px; }
+.ipick img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.ipick.on { background: #fff; border-color: var(--berry); color: var(--ink); font-weight: 600; }

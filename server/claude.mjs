@@ -100,12 +100,13 @@ const runClaude = (prompt, { timeoutMs = 6 * 60 * 1000, image = null } = {}) =>
   new Promise((resolve, reject) => {
     const exe = findClaude();
     if (!exe) return reject(new Error("Claude isn't installed on this computer. Install the Claude desktop app and sign in."));
-    // With an image, Claude gets only the Read tool, and only a copy of that one file in its work folder.
-    let copy = null;
-    if (image) {
-      copy = path.join(WORK_DIR, path.basename(image));
-      fs.copyFileSync(image, copy);
-    }
+    // With images, Claude gets only the Read tool, and only copies of those files in its work folder.
+    const images = image ? (Array.isArray(image) ? image : [image]) : [];
+    const copies = images.map((img) => {
+      const c = path.join(WORK_DIR, path.basename(img));
+      fs.copyFileSync(img, c);
+      return c;
+    });
     const args = ["-p", "--output-format", "json", "--tools", image ? "Read" : ""];
     if (image) args.push("--allowedTools", "Read");
     if (process.env.CLAUDE_MODEL) args.push("--model", process.env.CLAUDE_MODEL);
@@ -124,7 +125,7 @@ const runClaude = (prompt, { timeoutMs = 6 * 60 * 1000, image = null } = {}) =>
     });
     child.on("close", (code) => {
       clearTimeout(timer);
-      if (copy) fs.rmSync(copy, { force: true });
+      for (const c of copies) fs.rmSync(c, { force: true });
       let envelope;
       try {
         envelope = JSON.parse(out);

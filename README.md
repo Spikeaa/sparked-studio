@@ -145,6 +145,35 @@ To install without starting with the computer, run `scripts\install.ps1` without
 - `CLAUDE_MODEL`: e.g. `sonnet`, to use a lighter model
 - `OPEN=0`: don't open the browser on start
 
+## Free layouts (the "Free" design)
+
+Every scene of a Free reel is designed by Claude from building blocks rather than picked from a template. That's how her feedback, prompts and inspiration change the *look*, not just the words.
+
+- **The language** (`FREE_GUIDE` in `server/prompts.mjs`). A scene is `{"type":"layout", bg, elements, duration, transition}`:
+  - **Background:** a colour, gradient, photo or footage, covering the full frame, half of it, or a frame. Dimmed, with an optional overlay.
+  - **Elements**, placed by percentage of the safe area:
+    - text in 7 fonts, 6 sizes and 12 motions, with an optional highlight, marker or pill
+    - shapes (glow, block, line, circle, frame, heart, arc, dots)
+    - images (rect, round, circle, arch, polaroid)
+    - a button, a counting number, the logo
+  - **Transitions:** fade, slide, wipe, iris, clock.
+- **Checking** (`cleanLayout` in `server/server.mjs`). Only known values get through, numbers are clamped, photos and footage must exist, and a scene with nothing to read is dropped.
+- **Drawing** (`remotion/free.tsx`). The brand is locked whatever the description says:
+  - brand colours and fonts only
+  - everything inside the safe area
+  - text measured with the real fonts and fitted to its box
+  - unreadable colours switched to cream or navy
+  - text blocks pushed apart so they never overlap
+  - buttons on one line
+  - calm motion that follows the pace
+- **Scene length:** set from the description (at least its reading time) and nudged onto the beat like every other design. Ready-made scenes shown in Free are converted by `toLayout`.
+- **Weighting:** Free starts on "More" in My style, because it's the most varied design. She can turn it down there like any design.
+
+**Inspiration.** On My media she can upload "Inspiration (designs I like)": screenshots, or short videos (3 stills are taken from them).
+- **What Claude makes of it:** a title, design notes and "moves to borrow" (`study` in `server/mine.mjs`). She can edit the notes.
+- **How it's used:** the notes guide every Free reel (`inspirationBlock`). On the Create page, "Make it like" picks one example for a batch, which makes that batch's reels Free.
+- **The rule:** borrow the style, never the words, logos or exact design, and always in her brand.
+
 ## Growing with her
 
 - **My media.** On the My media page she drags in her own photos and videos (`server/mine.mjs`).

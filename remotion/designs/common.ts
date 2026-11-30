@@ -4,8 +4,8 @@
  * without knowing about fifteen scene types. Statistics only ever show the library figures.
  */
 
-export type Design = "bold" | "notes" | "editorial" | "cinematic";
-export const DESIGNS: Design[] = ["bold", "notes", "editorial", "cinematic"];
+export type Design = "bold" | "notes" | "editorial" | "cinematic" | "free";
+export const DESIGNS: Design[] = ["bold", "notes", "editorial", "cinematic", "free"];
 
 export type Content =
   | { kind: "statement"; kicker?: string; head: string; accent?: string; photo?: string; clip?: string; button?: string; quote?: boolean; hook?: boolean }

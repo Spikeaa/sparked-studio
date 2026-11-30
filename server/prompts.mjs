@@ -1,6 +1,20 @@
 import { getDb, getVoice, library } from "./store.mjs";
 import { DESIGN_NAMES, FEEL_GUIDE, settingsMenu, styleBlock } from "./style.mjs";
 import { businessBlock, testimonialBlock } from "./business.mjs";
+import { getInspiration } from "./mine.mjs";
+
+/** Design notes from examples she likes. With one picked for the batch, that one leads. */
+const inspirationBlock = (chosen) => {
+  const all = getInspiration();
+  if (!all.length) return "";
+  const one = all.find((m) => m.id === chosen);
+  const fmt = (m) => `- "${m.title || "Inspiration"}": ${m.describes}${m.borrow?.length ? ` Borrow: ${m.borrow.join("; ")}.` : ""}`;
+  return one
+    ? `INSPIRATION FOR THIS BATCH (Anna picked this example: design the free layouts in its style, in her brand colours and fonts, never copying its words, logos or exact design)
+${fmt(one)}`
+    : `INSPIRATION (examples of designs Anna likes: let them guide your free layouts, in her brand colours and fonts, never copying their words, logos or exact design)
+${all.slice(0, 6).map(fmt).join("\n")}`;
+};
 
 export const PILLARS = {
   quote: "Inspirational quotes (Queen of Hearts style)",
@@ -132,6 +146,7 @@ REEL VARIETY RULES
 - Not every reel needs a statistic. Quote, advice, self-love and date-idea reels use title, quote, photo, list and split scenes.
 - Use different photos across scenes and reels.
 - Every reel sets "design" in its props (see REEL DESIGNS), using the designs given in TASK in order.
+- In "free" reels every scene except the outro is a "layout" (see FREE LAYOUTS); the other scene types and the bold-only rules don't apply.
 - In "bold" reels only: open with a "hook" scene or a "bold" title, use the "bold" look at least once, put at least 2 scenes on a solid brand colour, and footage behind 1-2 scenes.
 - In "bold" reels, add a "doodle" to 1 or 2 scenes (see DOODLES), choosing the one that fits the words.
 - Stat reels: pair the figures with real feeling, e.g. hook -> number -> bars or change -> the why in Anna's words -> cta.
@@ -144,8 +159,41 @@ const DESIGN_GUIDE = `REEL DESIGNS (set props.design; each one looks completely 
 - "bold": designed motion graphics. Heavy capitals with italic gradient accents, full-screen brand colours, rolling numbers, glowing columns. Punchy.
 - "notes": the reel looks like Anna's iPhone. Notes pages typed out letter by letter, checklists ticking, and text-message bubbles with typing dots (hooks, quotes and myth/truth splits arrive as messages). Write like a real note or text: casual, first person, short lines, no headline speak. Great for advice, lists and honest thoughts.
 - "editorial": a printed magazine page. Cream paper, masthead, page numbers, an elegant high-contrast serif, photos in white frames with captions, roman numerals. Write like a magazine: a crafted headline, a refined italic line. Great for opinions, quotes, stats and self-love.
+- "free": a new layout for every scene, designed by you from building blocks (see FREE LAYOUTS). The most varied design, and the one that follows her feedback and inspiration most closely.
 - "cinematic": a short film. Full-screen footage behind every scene, letterbox bars, a film-title serif and small subtitles, slow dissolves. Very few words per scene, poetic and quiet. Pick a "clip" for every scene that matches its mood. Great for feelings, stories and self-love.
 In notes, editorial and cinematic reels the text looks, marks and bg colours are ignored; just write the scenes.`;
+
+
+export const FREE_GUIDE = `FREE LAYOUTS (reels with design "free": YOU design every scene; nothing is a template)
+Each scene is {"type":"layout", ...}; end the reel with {"type":"outro"} as usual.
+Positions are percentages of the safe area of a phone screen (x, y from the top-left; w = width; h = height). Elements are drawn in order (later ones on top).
+{"type":"layout","duration":3-6 (seconds),"transition":"fade|slide-left|slide-right|slide-up|slide-down|wipe-left|wipe-right|wipe-up|iris|clock",
+ "bg":{"kind":"color|gradient|photo|clip","color":"<palette>","from":"<palette>","to":"<palette>","angle":0-360,"file":"<photo or footage file>","region":"full|top|bottom|left|right|frame","dim":0-0.8,"overlay":"fade-bottom|fade-top|vignette"},
+ "elements":[
+  {"kind":"text","text":"...","font":"serif|serif-italic|sans|sans-bold|heavy|hand|label","size":"xs|s|m|l|xl|xxl","color":"<palette>","align":"left|center|right","box":{"x":0,"y":10,"w":100,"anchor":"top|center|bottom"},"anim":"rise|fade|type|words|letters|lines|slide-left|slide-right|scale|blur|drop|none","at":<seconds>,"highlight":"word(s) shown in the accent colour","mark":"underline|marker","chip":"<palette> (puts the text on a pill)"},
+  {"kind":"shape","shape":"glow|block|line|circle|frame|heart|arc|dots","color":"<palette>","box":{"x":..,"y":..,"w":..,"h":..},"anim":"draw|fade|scale","at":..,"opacity":0.1-1},
+  {"kind":"image","file":"<photo library file>","shape":"rect|round|circle|arch|polaroid","box":{..,"h":..},"tilt":-8 to 8,"caption":"(polaroid only, handwritten)","anim":"...","at":..},
+  {"kind":"button","text":"max 26 chars","color":"<palette>","box":{..},"align":"left|center|right","at":..},
+  {"kind":"counter","value":"exact stats-library value","unit":"...","box":{..},"align":"...","at":..},
+  {"kind":"logo","box":{..}}
+ ]}
+Palette: navy, ink (near-black navy), midnight, cream, white, sand, blush, rose, peach, berry, slate, accent (the reel's colour theme).
+Fonts: serif (elegant headline), serif-italic (the emotional line), sans (body), sans-bold, heavy (huge capitals, punchy), hand (handwritten note), label (small spaced capitals for a kicker).
+Sizes: xs 30px, s 40, m 56, l 78, xl 108, xxl 150. Text shrinks itself to fit its box; unreadable colours are corrected; everything stays clear of Instagram's buttons.
+
+HOW TO DESIGN FREE REELS (the point is that each one looks freshly designed, not templated)
+- One focal point per scene and plenty of empty space. Usually 1-4 elements.
+- Vary the composition from scene to scene and reel to reel: a left-aligned editorial column; a centred poster; words over the lower half of footage; a framed or arched photo beside text; one huge number; a line on a colour block; a polaroid with handwriting; a word-by-word statement. Never the same composition twice in a reel.
+- Contrast of scale reads as designed: a huge word next to a small label; a thin line under a heavy headline.
+- Photos and footage (prefer [ANNA'S OWN]) work as full backgrounds (with "dim" and an overlay under the words) or as framed images beside text.
+- Calm, purposeful motion: reveal in reading order with staggered "at" times (0.2-2.5 s). At most two eye-catching motions per scene.
+- Short words: at most ~18 words a scene. Light text on dark/photos, dark text on light.
+- Statistics only in a "counter", with the exact stats-library value.
+- Usually finish with a scene that has a button (the call to action), then the outro.
+- If Anna's notes, her feedback, the batch theme or INSPIRATION describe a look, follow it closely: that's how her taste shapes the design.
+Two contrasting example scenes:
+{"type":"layout","duration":4.5,"transition":"slide-up","bg":{"kind":"color","color":"cream"},"elements":[{"kind":"shape","shape":"block","color":"accent","box":{"x":0,"y":0,"w":3,"h":55},"anim":"draw"},{"kind":"text","text":"Things nobody tells you","font":"label","size":"xs","color":"accent","box":{"x":8,"y":4,"w":90},"anim":"fade"},{"kind":"text","text":"Chemistry is a feeling. Compatibility is a decision.","font":"serif","size":"xl","highlight":"decision","mark":"marker","box":{"x":8,"y":11,"w":88},"anim":"lines","at":0.4},{"kind":"image","file":"<photo>","shape":"arch","box":{"x":52,"y":54,"w":44,"h":40},"at":1.3}]}
+{"type":"layout","duration":4,"transition":"iris","bg":{"kind":"clip","file":"<footage>","dim":0.5,"overlay":"fade-bottom"},"elements":[{"kind":"text","text":"Date idea","font":"hand","size":"l","color":"peach","box":{"x":0,"y":62,"w":100},"anim":"fade"},{"kind":"text","text":"Order for each other at dinner","font":"heavy","size":"l","box":{"x":0,"y":70,"w":100},"anim":"words","at":0.5}]}`;
 
 const libraryBlock = () => `TEMPLATES (use only these ids; fill every prop; respect the character limits)
 ${JSON.stringify(library.templates.filter((t) => !t.retired), null, 1)}
@@ -173,7 +221,7 @@ Her content pillars: inspirational quotes, relationship advice, self-love, the o
 const FEEL_BLOCK = `FEELS (the tone of voice of a post's words; the look stays on-brand whatever the feel)
 ${Object.entries(FEEL_GUIDE).map(([k, v]) => `- "${k}": ${v}`).join("\n")}`;
 
-export const generatePrompt = ({ count, format, mix, topic, clientBrief, eventBrief, designs = [], feels = [] }) => {
+export const generatePrompt = ({ count, format, mix, topic, clientBrief, eventBrief, designs = [], feels = [], inspiration = null }) => {
   const testimonials = mix.includes("testimonial") ? testimonialBlock() : "";
   const ALL = getPillars();
   const pillars = mix.filter((m) => ALL[m]);
@@ -199,6 +247,10 @@ ${libraryBlock()}
 ${PLATFORM_RULES}
 
 ${FEEL_BLOCK}
+
+${designs.includes("free") ? FREE_GUIDE : ""}
+
+${designs.includes("free") ? inspirationBlock(inspiration) : ""}
 
 ${testimonials}
 
@@ -249,6 +301,8 @@ ${libraryBlock()}
 ${PLATFORM_RULES}
 
 ${FEEL_BLOCK}
+
+${post.props?.design === "free" ? FREE_GUIDE + "\n\n" + inspirationBlock() : ""}
 
 ${businessBlock()}
 

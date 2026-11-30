@@ -299,7 +299,7 @@ async function addPillar() {
 /* ---------------- style controls (create page + editor) ---------------- */
 
 const TONES = { rose: "Rose", peach: "Peach", berry: "Berry" };
-const DESIGN_OPTS = [["bold", "Bold"], ["notes", "Notes & texts"], ["editorial", "Magazine"], ["cinematic", "Cinematic"]];
+const DESIGN_OPTS = [["free", "Free"], ["bold", "Bold"], ["notes", "Notes & texts"], ["editorial", "Magazine"], ["cinematic", "Cinematic"]];
 const FEEL_OPTS = [["warm", "Warm"], ["witty", "Witty"], ["funny", "Funny"], ["contemplative", "Contemplative"], ["uplifting", "Uplifting"]];
 const FEEL_HINT = {
   auto: "Feel: a mix of the tones of voice you like (see My style).",
@@ -315,7 +315,20 @@ const DESIGN_DESC = {
   notes: "Looks like your iPhone notes and texts",
   editorial: "An elegant printed magazine page",
   cinematic: "A short film with footage and few words",
+  free: "Designed fresh for every reel, from your feedback and inspiration",
 };
+/** "Make it like this": pick one of her inspiration examples for this batch (its reels use the Free design). */
+function inspirationPicker() {
+  const insp = (S.mine || []).filter((m) => m.use === "inspiration" && m.status === "ready");
+  if (!insp.length) return "";
+  const cur = form.inspiration || "";
+  const thumb = (m) => (m.kind === "photo" ? `/photos/${encodeURIComponent(m.file)}` : `/videos/${encodeURIComponent(m.poster)}`);
+  return `<div class="srow top"><span class="mini">Make it like</span><div class="insp-pick">
+    <button class="ipick ${!cur ? "on" : ""}" data-insp="">No example</button>
+    ${insp.map((m) => `<button class="ipick ${cur === m.id ? "on" : ""}" data-insp="${m.id}" title="${esc(m.describes)}"><img src="${thumb(m)}" alt="">${esc(m.title || "Inspiration")}</button>`).join("")}
+  </div></div>`;
+}
+
 /** The reel designs as picture cards, so it's clear what each one looks like. */
 function designCards(cur) {
   const card = (v, l, img) => `<button class="dcard ${cur === v ? "on" : ""}" data-style="design" data-val="${v}" data-scope="form" title="${DESIGN_DESC[v]}">
@@ -340,7 +353,7 @@ function styleControls(style, video, scope) {
       ${
         video
           ? `<div class="srow"><span class="mini">Reel pace</span>${seg("pace", [...auto, ["slow", "Slow"], ["calm", "Calm"], ["lively", "Lively"]])}</div>
-             ${form ? designCards(style.design) : `<div class="srow"><span class="mini">Reel design</span>${seg("design", DESIGN_OPTS)}</div>`}
+             ${form ? designCards(style.design) + inspirationPicker() : `<div class="srow"><span class="mini">Reel design</span>${seg("design", DESIGN_OPTS)}</div>`}
              <div class="srow"><span class="mini">Music</span>${seg("withMusic", [...auto, [true, "With music"], [false, "No music"]])}</div>
              <div class="srow"><span class="mini">Reel look</span>${seg("look", [["photo", "Photos"], ["navy", "Navy"]])}</div>
              <div class="srow"><span class="mini">Sparkles</span>${seg("sparkles", [...auto, [true, "On"], [false, "Off"]])}</div>`
@@ -431,6 +444,7 @@ function editorHtml(p) {
 }
 
 const SCENE_NAME = {
+  layout: "Free layout",
   title: "Opening line",
   quote: "Quote",
   photo: "Photo moment",
@@ -471,7 +485,7 @@ function scenesEditor(scenes) {
       const fields = (SCENE_FIELDS[sc.type] || [])
         .map(([k, label]) => `<label class="sf"><span>${label}</span><input type="text" data-scene="${i}" data-sfield="${k}" value="${esc(sc[k] || "")}"></label>`)
         .join("");
-      const items = sc.type === "list" ? (sc.items || []).map((it, j) => `<label class="sf"><span>Point ${j + 1}</span><input type="text" data-scene="${i}" data-sitem="${j}" value="${esc(it)}"></label>`).join("") : "";
+      const items = sc.type === "list" ? (sc.items || []).map((it, j) => `<label class="sf"><span>Point ${j + 1}</span><input type="text" data-scene="${i}" data-sitem="${j}" value="${esc(it)}"></label>`).join("") : sc.type === "layout" ? (sc.elements || []).map((el, j) => (el.kind === "text" || el.kind === "button" ? `<label class="sf"><span>${el.kind === "button" ? "Button" : "Words"}</span><input type="text" data-scene="${i}" data-lel="${j}" value="${esc(el.text)}"></label>` : "")).join("") : "";
       const canClip = ["title", "quote", "photo", "list", "split", "card", "cta"].includes(sc.type);
       const clip = canClip
         ? `<label class="sf"><span>Moving footage</span><select data-scene="${i}" data-sfield="clip"><option value="">None</option>${(S.videos || [])
@@ -544,6 +558,14 @@ function readEditor() {
       });
       const items = $$(`#modal [data-scene="${i}"][data-sitem]`);
       if (items.length) next.items = items.map((el) => el.value.trim()).filter(Boolean);
+      const lel = $$(`#modal [data-scene="${i}"][data-lel]`);
+      if (lel.length) {
+        next.elements = (next.elements || []).map((e) => ({ ...e }));
+        lel.forEach((el) => {
+          const e = next.elements[Number(el.dataset.lel)];
+          if (e && el.value.trim()) e.text = el.value.trim();
+        });
+      }
       return next;
     });
   for (const key of ["about", "lookingFor"])
@@ -1047,6 +1069,7 @@ async function onBusiness(t) {
 /* ---------------- my media ---------------- */
 
 let uploading = 0;
+let mediaUse = "post"; // "post" = used in her posts, "inspiration" = examples she likes
 
 function mediaView() {
   return `<header class="page"><div><h1>My <i>media</i></h1><p>Your own photos and videos. I look at each one, describe it, and use it in posts where it fits.</p></div></header>
@@ -1054,35 +1077,42 @@ function mediaView() {
 }
 
 function mediaBody() {
-  const list = S.mine || [];
+  const all = S.mine || [];
   const STATUS = { processing: "Preparing the video…", describing: "Looking at it…", failed: "Didn't work" };
-  const cards = list
-    .map((m) => {
+  const card = (m) => {
       const img = m.kind === "photo" ? `/photos/${encodeURIComponent(m.file)}` : m.poster && m.status !== "processing" ? `/videos/${encodeURIComponent(m.poster)}` : "";
       const busy = m.status !== "ready";
       return `<div class="mcard ${busy ? "busy" : ""}">
         <div class="mthumb">${img ? `<img src="${img}" alt="" loading="lazy">` : ""}${m.kind === "video" ? `<span class="mbadge">▶ Video${m.seconds ? ` · ${m.seconds}s` : ""}</span>` : ""}${m.faces ? `<span class="mbadge face" title="A face is visible. It won't be used for client posts.">Face</span>` : ""}
           ${busy ? `<div class="mstatus">${m.status === "failed" ? "⚠ " : '<span class="spin-sm"></span>'}${STATUS[m.status] || m.status}</div>` : ""}
           <button class="mini-x mdel" data-mine-del="${m.id}" title="Remove">×</button></div>
-        ${m.status === "ready" ? `<textarea data-mine-desc="${m.id}" rows="3" title="What it shows. Edit this if I got it wrong.">${esc(m.describes)}</textarea>` : m.note ? `<div class="hint">${esc(m.note)}</div>` : ""}
+        ${m.use === "inspiration" && m.status === "ready" ? `<div class="insp-title">✦ ${esc(m.title || "Inspiration")}</div>` : ""}
+        ${m.status === "ready" ? `<textarea data-mine-desc="${m.id}" rows="${m.use === "inspiration" ? 5 : 3}" title="${m.use === "inspiration" ? "What I took from it. Edit it to steer me." : "What it shows. Edit this if I got it wrong."}">${esc(m.describes)}</textarea>` : m.note ? `<div class="hint">${esc(m.note)}</div>` : ""}
+        ${m.use === "inspiration" && m.borrow?.length ? `<ul class="borrow">${m.borrow.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
         ${m.note && m.status === "ready" ? `<div class="hint">${esc(m.note)}</div>` : ""}
       </div>`;
-    })
-    .join("");
+  };
+  const mineList = all.filter((m) => m.use !== "inspiration");
+  const insp = all.filter((m) => m.use === "inspiration");
+  const list = mediaUse === "inspiration" ? insp : mineList;
+  const cards = list.map(card).join("");
   return `<div class="card">
+      <div class="seg mini-seg media-use">${[["post", "My photos & videos (used in posts)"], ["inspiration", "Inspiration (designs I like)"]].map(([v, l]) => `<button data-muse="${v}" class="${mediaUse === v ? "on" : ""}">${l}</button>`).join("")}</div>
+      <div class="hint" style="margin:8px 0 12px">${mediaUse === "inspiration" ? "Screenshots or short videos of posts and reels you love. I study the style (layout, type, motion, feel) and use it for your Free reels, in your own colours. I never copy their words or logos." : "Photos from your phone, events, venues, you at work. They're used in your posts."}</div>
       <label class="drop" id="drop">
         <input type="file" id="mine-files" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,.mov" multiple hidden>
         <b>Drop photos or videos here</b><span>or click to choose them. Photos from your phone, events, venues, you at work. Videos: up to 15 seconds from the start are used, without their sound.</span>
       </label>
       <div class="hint" style="margin-top:10px">Only add photos you're happy to post publicly, and never clients without their permission. Photos with a face are never used for client posts.</div>
     </div>
-    ${list.length ? `<div class="mgrid">${cards}</div>` : `<div class="empty">Nothing here yet. Your own photos make posts feel personal; add a few from your phone.</div>`}`;
+    ${list.length ? `<div class="mgrid">${cards}</div>` : `<div class="empty">${mediaUse === "inspiration" ? "No inspiration yet. Add screenshots or short videos of posts you love, and Free reels will follow their style." : "Nothing here yet. Your own photos make posts feel personal; add a few from your phone."}</div>`}`;
 }
 
 /** Photos: turned upright and resized in the browser, then sent as JPEG. Videos: sent as they are. */
 async function uploadMine(files) {
   for (const f of files) {
     const isVideo = f.type.startsWith("video/") || /\.mov$/i.test(f.name);
+    const use = mediaUse;
     if (!isVideo && !/^image\/(jpeg|png|webp)$/.test(f.type)) {
       toast(`${f.name}: please use JPG, PNG or WebP photos (on iPhone, "Most Compatible" in Camera settings).`);
       continue;
@@ -1091,7 +1121,7 @@ async function uploadMine(files) {
     toast(`Uploading ${f.name}…`);
     try {
       let body = f;
-      const headers = { "x-kind": isVideo ? "video" : "photo", "x-name": encodeURIComponent(f.name) };
+      const headers = { "x-kind": isVideo ? "video" : "photo", "x-name": encodeURIComponent(f.name), ...(use === "inspiration" ? { "x-use": "inspiration" } : {}) };
       if (!isVideo) {
         const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
         const scale = Math.min(1, 2160 / Math.max(bmp.width, bmp.height));
@@ -1384,6 +1414,7 @@ const DESIGN_INFO = {
   notes: ["Notes & texts", "Looks like your iPhone: notes and text messages"],
   editorial: ["Magazine", "A printed magazine page with an elegant serif"],
   cinematic: ["Cinematic", "A short film: footage, black bars, very few words"],
+  free: ["Free", "A new layout designed for every reel, following your feedback and inspiration"],
 };
 const LEVELS = [["never", "Never"], ["less", "Less"], ["normal", "Normal"], ["more", "More"]];
 const levelOf = (w) => (w <= 0 ? "never" : w < 0.8 ? "less" : w < 1.5 ? "normal" : "more");
@@ -1604,7 +1635,7 @@ async function act(fn, ok) {
 const approve = (id, extra = {}) => act(() => call("POST", `/api/posts/${id}/approve`, extra), "Approved and added to the calendar");
 
 document.addEventListener("click", async (e) => {
-  const t = e.target.closest("[data-help],[data-helpex],[data-health-x],[data-tidy],[data-biz],[data-evpick],[data-mine-del],[data-igm],[data-igm-use],[data-igq],[data-pmode],[data-pkey-save],[data-pkey-remove],[data-pcheck],[data-logo-remove],[data-fb],[data-undo],[data-forget-note],[data-st],[data-play],[data-style-reset],[data-mic],[data-send],[data-delnote],[data-addnote],[data-delpillar],[data-addpillar],[data-style],[data-pick],[data-additem],[data-rmitem],[data-act],[data-go],[data-m],[data-tab],[data-plat],[data-week],[data-addslot],[data-add],[data-rm],[data-forget],#nav a[data-view],#format button,#mix .chip,#rtabs button,#gen-btn,#save-taste");
+  const t = e.target.closest("[data-muse],[data-insp],[data-help],[data-helpex],[data-health-x],[data-tidy],[data-biz],[data-evpick],[data-mine-del],[data-igm],[data-igm-use],[data-igq],[data-pmode],[data-pkey-save],[data-pkey-remove],[data-pcheck],[data-logo-remove],[data-fb],[data-undo],[data-forget-note],[data-st],[data-play],[data-style-reset],[data-mic],[data-send],[data-delnote],[data-addnote],[data-delpillar],[data-addpillar],[data-style],[data-pick],[data-additem],[data-rmitem],[data-act],[data-go],[data-m],[data-tab],[data-plat],[data-week],[data-addslot],[data-add],[data-rm],[data-forget],#nav a[data-view],#format button,#mix .chip,#rtabs button,#gen-btn,#save-taste");
   if (!t) {
     if (e.target.id === "modal") closeModal();
     return;
@@ -1648,6 +1679,19 @@ document.addEventListener("click", async (e) => {
   if (t.dataset.play) return togglePreview(t.dataset.play);
   // Instagram music
   if (t.dataset.igm || t.dataset.igmUse || t.dataset.igq) return onIgMusic(t);
+
+  // My media: which kind of upload
+  if (t.dataset.muse) {
+    mediaUse = t.dataset.muse;
+    return updateView();
+  }
+  // Create: follow one inspiration example for this batch
+  if (t.dataset.insp !== undefined) {
+    form.inspiration = form.inspiration === t.dataset.insp || !t.dataset.insp ? "" : t.dataset.insp;
+    saveForm();
+    $$("[data-insp]").forEach((b) => b.classList.toggle("on", (b.dataset.insp || "") === (form.inspiration || "")));
+    return;
+  }
 
   // Help & changes
   if (t.dataset.helpex) {

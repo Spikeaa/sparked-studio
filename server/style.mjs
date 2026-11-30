@@ -15,7 +15,7 @@ import { library } from "./store.mjs";
 
 const FILE = path.join(DATA, "style.json");
 
-export const DESIGN_NAMES = { bold: "Bold", notes: "Notes & texts", editorial: "Magazine", cinematic: "Cinematic" };
+export const DESIGN_NAMES = { bold: "Bold", notes: "Notes & texts", editorial: "Magazine", cinematic: "Cinematic", free: "Free (designed fresh each time)" };
 export const TONE_NAMES = { rose: "Rose", peach: "Peach", berry: "Berry" };
 export const FEEL_NAMES = { warm: "Warm", witty: "Witty", funny: "Funny", contemplative: "Contemplative", uplifting: "Uplifting" };
 export const FEEL_GUIDE = {
@@ -39,7 +39,7 @@ const EXPLORE = { rarely: 0.1, sometimes: 0.2, often: 0.35 };
 export const LEVELS = { never: 0, less: 0.5, normal: 1, more: 2 };
 
 const defaults = () => ({
-  design: Object.fromEntries(Object.keys(DESIGN_NAMES).map((k) => [k, 1])),
+  design: { ...Object.fromEntries(Object.keys(DESIGN_NAMES).map((k) => [k, 1])), free: 1.75 },
   tone: Object.fromEntries(Object.keys(TONE_NAMES).map((k) => [k, 1])),
   feel: { warm: 1, witty: 1, funny: 0.5, contemplative: 1, uplifting: 1 },
   musicOn: "on",
@@ -308,7 +308,7 @@ export const settingsMenu = () => {
   const s = state.settings;
   const w = (obj) => Object.entries(obj).map(([k, v]) => `${k}=${levelWord(v)}`).join(", ");
   return `SETTINGS YOU CAN CHANGE (current value in brackets)
-- "design.bold", "design.notes" (iPhone notes and texts), "design.editorial" (magazine), "design.cinematic" (short film with footage): to "more" | "less" | "never" | "normal"  [${w(s.design)}]
+- "design.bold", "design.notes" (iPhone notes and texts), "design.editorial" (magazine), "design.cinematic" (short film with footage), "design.free" (a new layout designed for every reel): to "more" | "less" | "never" | "normal"  [${w(s.design)}]
 - "tone.rose", "tone.peach", "tone.berry" (colour themes): "more" | "less" | "never" | "normal"  [${w(s.tone)}]
 - "feel.warm", "feel.witty", "feel.funny", "feel.contemplative", "feel.uplifting" (tone of voice of the writing): "more" | "less" | "never" | "normal"  [${w(s.feel)}]
 - "musicOn" (music on reels at all): "on" | "off"  [${s.musicOn}]

@@ -59,7 +59,7 @@ const restart = () => {
   else console.log("  A change was applied. Restart Sparked Studio to use it.");
 };
 import { getBusiness, markTestimonialUsed, setBusiness } from "./business.mjs";
-import { TMP, addPhoto, addVideo, getMine, removeMine, setDescription, whenLibraryChanges } from "./mine.mjs";
+import { TMP, addPhoto, addVideo, getInspiration, getMine, removeMine, setDescription, whenLibraryChanges } from "./mine.mjs";
 whenLibraryChanges(refreshBundle);
 import { assignSlot } from "./schedule.mjs";
 import { cancelRemote, checkConnection, igMusicReady, isFinal, publicConfig, refreshPost, searchIgMusic, setConfig, syncPost } from "./zernio.mjs";
@@ -133,7 +133,7 @@ const enqueue = (job) => {
 
 const STYLE_KEYS = ["tone", "pace", "look", "sparkles", "design", "sfx", "sfxVolume", "withMusic"];
 // Whole-reel designs. Each reel gets one; the server makes sure the same design never runs twice in a row.
-const DESIGNS = ["bold", "notes", "editorial", "cinematic"];
+const DESIGNS = ["bold", "notes", "editorial", "cinematic", "free"];
 const cleanStyle = (src = {}) => {
   const out = {};
   if (["rose", "peach", "berry"].includes(src.tone)) out.tone = src.tone;
@@ -181,7 +181,67 @@ const assignDesigns = (db, reels, fixed, plan = []) => {
 const kindOf = (template) => library.templates.find((t) => t.id === template)?.kind;
 
 /** Make Claude's storyboard safe to render: known scene types, sensible lengths, real photos, an end card. */
-const SCENE_TYPES = ["hook", "title", "number", "bars", "change", "line", "hearts", "quote", "list", "photo", "split", "polaroid", "card", "cta", "outro"];
+const SCENE_TYPES = ["hook", "title", "number", "bars", "change", "line", "hearts", "quote", "list", "photo", "split", "polaroid", "card", "cta", "outro", "layout"];
+
+/* Free layouts: Claude describes each scene from building blocks. Only known values get through, so a
+   description can never break a render or step outside the brand (remotion/free.tsx draws it). */
+const L = {
+  palette: ["navy", "ink", "midnight", "cream", "white", "sand", "blush", "rose", "peach", "berry", "slate", "accent"],
+  fonts: ["serif", "serif-italic", "sans", "sans-bold", "heavy", "hand", "label"],
+  sizes: ["xs", "s", "m", "l", "xl", "xxl"],
+  anims: ["rise", "fade", "type", "words", "letters", "lines", "slide-left", "slide-right", "scale", "blur", "drop", "none"],
+  shapes: ["glow", "block", "line", "circle", "frame", "heart", "arc", "dots"],
+  images: ["rect", "round", "circle", "arch", "polaroid"],
+  regions: ["full", "top", "bottom", "left", "right", "frame"],
+  transitions: ["fade", "slide-left", "slide-right", "slide-up", "slide-down", "wipe-left", "wipe-right", "wipe-up", "iris", "clock", "none"],
+};
+const num = (v, lo, hi, d) => (Number.isFinite(Number(v)) ? Math.max(lo, Math.min(hi, Number(v))) : d);
+const pick = (v, list, d) => (list.includes(v) ? v : d);
+const cleanBox = (b) =>
+  b && typeof b === "object"
+    ? { x: num(b.x, 0, 100, 0), y: num(b.y, 0, 100, 40), w: num(b.w, 8, 100, 100), ...(b.h != null ? { h: num(b.h, 4, 100, 20) } : {}), ...(["top", "center", "bottom"].includes(b.anchor) ? { anchor: b.anchor } : {}) }
+    : { x: 0, y: 40, w: 100 };
+const cleanLayout = (s) => {
+  const b = s.bg && typeof s.bg === "object" ? s.bg : {};
+  const kind = pick(b.kind, ["color", "gradient", "photo", "clip"], "color");
+  const bg = { kind, color: pick(b.color, L.palette, kind === "color" ? "navy" : "ink") };
+  if (kind === "gradient") Object.assign(bg, { from: pick(b.from, L.palette, "midnight"), to: pick(b.to, L.palette, "ink"), angle: num(b.angle, 0, 360, 160) });
+  if (kind === "photo" || kind === "clip") {
+    const ok = kind === "photo" ? photoFiles.has(b.file) : videoFiles.has(b.file);
+    if (ok) Object.assign(bg, { file: b.file, region: pick(b.region, L.regions, "full"), dim: num(b.dim, 0, 0.8, 0.35) });
+    else bg.kind = "color";
+  }
+  if (["fade-bottom", "fade-top", "vignette"].includes(b.overlay)) bg.overlay = b.overlay;
+  const els = [];
+  for (const e of (Array.isArray(s.elements) ? s.elements : []).slice(0, 10)) {
+    if (!e || typeof e !== "object") continue;
+    const at = num(e.at, 0, 8, 0.3);
+    if (e.kind === "text" && str(e.text, 160).trim()) {
+      const t = { kind: "text", text: str(e.text, 160), font: pick(e.font, L.fonts, "serif"), size: L.sizes.includes(e.size) ? e.size : Number.isFinite(Number(e.size)) ? num(e.size, 24, 180, 78) : "l", box: cleanBox(e.box), anim: pick(e.anim, L.anims, "rise"), at };
+      if (L.palette.includes(e.color)) t.color = e.color;
+      if (["left", "center", "right"].includes(e.align)) t.align = e.align;
+      if (e.highlight) t.highlight = str(e.highlight, 40);
+      if (["underline", "marker"].includes(e.mark)) t.mark = e.mark;
+      if (L.palette.includes(e.chip)) t.chip = e.chip;
+      if (L.palette.includes(e.accentColor)) t.accentColor = e.accentColor;
+      if (e.maxLines != null) t.maxLines = num(e.maxLines, 1, 10, 5);
+      if (e.out != null) t.out = num(e.out, 0, 8, 8);
+      els.push(t);
+    } else if (e.kind === "shape" && L.shapes.includes(e.shape)) {
+      els.push({ kind: "shape", shape: e.shape, color: pick(e.color, L.palette, "accent"), box: cleanBox(e.box), anim: pick(e.anim, ["draw", "fade", "scale"], "draw"), at, opacity: num(e.opacity, 0.05, 1, 1), ...(e.weight != null ? { weight: num(e.weight, 1, 12, 4) } : {}), ...(["left", "right", "top", "bottom"].includes(e.from) ? { from: e.from } : {}), ...(e.radius != null ? { radius: num(e.radius, 0, 80, 0) } : {}) });
+    } else if (e.kind === "image" && photoFiles.has(e.file)) {
+      els.push({ kind: "image", file: e.file, shape: pick(e.shape, L.images, "round"), box: cleanBox(e.box), anim: pick(e.anim, L.anims, "rise"), at, tilt: num(e.tilt, -10, 10, 0), ...(e.caption ? { caption: str(e.caption, 30) } : {}), ...(e.shadow ? { shadow: true } : {}) });
+    } else if (e.kind === "button" && str(e.text, 40).trim()) {
+      els.push({ kind: "button", text: str(e.text, 40), color: pick(e.color, L.palette, "accent"), box: cleanBox(e.box), at, ...(["left", "center", "right"].includes(e.align) ? { align: e.align } : {}) });
+    } else if (e.kind === "counter" && /\d/.test(String(e.value ?? ""))) {
+      els.push({ kind: "counter", value: str(e.value, 16), unit: str(e.unit, 16), font: pick(e.font, L.fonts, "heavy"), size: L.sizes.includes(e.size) ? e.size : Number.isFinite(Number(e.size)) ? num(e.size, 60, 300, 220) : 220, color: pick(e.color, L.palette, "accent"), box: cleanBox(e.box), at, ...(["left", "center", "right"].includes(e.align) ? { align: e.align } : {}) });
+    } else if (e.kind === "logo") {
+      els.push({ kind: "logo", box: cleanBox(e.box), at, ...(["left", "center"].includes(e.align) ? { align: e.align } : {}) });
+    }
+  }
+  if (!els.some((e) => ["text", "button", "counter"].includes(e.kind))) return null; // nothing to read: drop it
+  return { type: "layout", bg, elements: els, duration: num(s.duration, 2.5, 8, 4), transition: pick(s.transition, L.transitions, "fade") };
+};
 const videoFiles = { has: (f) => library.videos.some((v) => v.file === f) };
 const musicFiles = new Set(library.music.map((m) => m.file));
 const str = (v, n = 120) => (v == null ? "" : String(v).slice(0, n));
@@ -189,6 +249,11 @@ const cleanScenes = (scenes) => {
   const out = [];
   for (const s of Array.isArray(scenes) ? scenes : []) {
     if (!s || !SCENE_TYPES.includes(s.type) || s.type === "outro") continue;
+    if (s.type === "layout") {
+      const l = cleanLayout(s);
+      if (l) out.push(l);
+      continue;
+    }
     const c = { type: s.type };
     if (["fade", "slide", "wipe"].includes(s.transition)) c.transition = s.transition;
     if (s.clip && videoFiles.has(s.clip) && !["bars", "line", "hearts", "number", "polaroid", "hook", "change"].includes(s.type)) c.clip = s.clip;
@@ -296,10 +361,10 @@ const runBatch = (batch, req) =>
   enqueue(async () => {
     const db = getDb();
     try {
-      const fixed = cleanStyle(req.style).design;
+      const fixed = cleanStyle(req.style).design || (req.inspiration ? "free" : undefined);
       const plan = fixed ? [] : planDesigns(req.count, lastDesign(db));
       const feels = FEEL_NAMES[req.style?.feel] ? Array(req.count).fill(req.style.feel) : planFeels(req.count);
-      const reply = await askClaude(generatePrompt({ ...req, designs: plan, feels }));
+      const reply = await askClaude(generatePrompt({ ...req, designs: fixed ? Array(req.count).fill(fixed) : plan, feels }));
       const raw = Array.isArray(reply) ? reply : reply.posts || [];
       const made = [];
       for (const [i, r] of raw.slice(0, req.count).entries()) {
@@ -426,7 +491,8 @@ const api = async (req, res, url) => {
         req.on("error", reject);
       });
       const name = decodeURIComponent(String(req.headers["x-name"] || ""));
-      const m = kind === "video" ? await addVideo(tmp, { name }) : await addPhoto(tmp, { name, width: Number(req.headers["x-width"]), height: Number(req.headers["x-height"]) });
+      const use = req.headers["x-use"] === "inspiration" ? "inspiration" : undefined;
+      const m = kind === "video" ? await addVideo(tmp, { name, use }) : await addPhoto(tmp, { name, use, width: Number(req.headers["x-width"]), height: Number(req.headers["x-height"]) });
       return send(res, 200, { item: m });
     } catch (e) {
       fs.rmSync(tmp, { force: true });
@@ -454,7 +520,7 @@ const api = async (req, res, url) => {
   }
 
   if (req.method === "PUT" && parts[1] === "mine" && parts[2]) {
-    const m = setDescription(parts[2], body.describes);
+    const m = setDescription(parts[2], body.describes, body.borrow);
     return m ? send(res, 200, { item: m }) : send(res, 404, { error: "Not found" });
   }
   if (req.method === "DELETE" && parts[1] === "mine" && parts[2]) {
@@ -503,7 +569,7 @@ const api = async (req, res, url) => {
     const batch = { id: newId(), createdAt: new Date().toISOString(), status: "working", request: { count, format, mix, topic: body.topic || "" }, postIds: [] };
     db.batches.push(batch);
     save();
-    runBatch(batch, { count, format, mix, topic: String(body.topic || "").slice(0, 300), clientBrief: String(body.clientBrief || "").slice(0, 1000), eventBrief: String(body.eventBrief || "").slice(0, 1000), style: body.style || {} });
+    runBatch(batch, { count, format, mix, topic: String(body.topic || "").slice(0, 300), clientBrief: String(body.clientBrief || "").slice(0, 1000), eventBrief: String(body.eventBrief || "").slice(0, 1000), style: body.style || {}, inspiration: getInspiration().some((m) => m.id === body.inspiration) ? body.inspiration : null });
     return send(res, 200, { batch });
   }
 

@@ -81,6 +81,7 @@ if (results.every((r) => r.ok) && !process.argv.includes("--quick")) {
       ["Image design", "quote-photo", { kicker: "A reminder", lead: "Real love won't ask you", accent: "to be smaller", photo }, 0],
       ["Carousel slide", "carousel", { kicker: "Test", title: "Three things", items: [{ title: "One", body: "First." }, { title: "Two", body: "Second." }], cta: "Save this", page: 1 }, 0],
       ...["bold", "notes", "editorial", "cinematic"].map((d) => [`Reel: ${d}`, "story-reel", { design: d, music: "", sfx: false, scenes }, 90]),
+      ["Reel: free layout", "story-reel", { design: "free", music: "", sfx: false, scenes: [{ type: "layout", bg: { kind: "color", color: "cream" }, elements: [{ kind: "text", text: "A test of free layouts", font: "serif", size: "xl", box: { x: 0, y: 20, w: 100 }, highlight: "free" }, { kind: "button", text: "Save this", box: { x: 0, y: 70, w: 60 } }] }, { type: "outro" }] }, 60],
     ];
     for (const [name, id, props, frame] of jobs) {
       try {

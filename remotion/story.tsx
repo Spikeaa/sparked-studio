@@ -7,6 +7,9 @@ import { slide } from "@remotion/transitions/slide";
 import { wipe } from "@remotion/transitions/wipe";
 import { getLogo, Logo } from "./logo";
 import { Doodle } from "./doodles";
+import { FreeScene, layoutSeconds, toLayout } from "./free";
+import { iris } from "@remotion/transitions/iris";
+import { clockWipe } from "@remotion/transitions/clock-wipe";
 import musicBeats from "./music-beats.json";
 import musicLevelsForBeats from "./music-levels.json";
 import { BRAND, C, HANDLE, StyleProps, fit, italic, lining, paceFactor, sans, serif, toneLine, toneText, toneVars } from "./brand";
@@ -29,6 +32,7 @@ import { CinematicScene, CineFinish, Letterbox } from "./designs/cinematic";
 type Mark = "underline" | "circle" | "highlight";
 type Common = { transition?: string; clip?: string; look?: TextLook | "bold"; bg?: "dark" | "cream" | "blush" | "navy" | "berry" };
 export type Scene = { doodle?: string } & (
+  | { type: "layout"; bg?: any; elements?: any[]; duration?: number; transition?: string }
   | { type: "title"; kicker?: string; text: string; accent?: string; photo?: string; mark?: Mark; transition?: string }
   | { type: "polaroid"; photo: string; caption: string; text?: string; transition?: string }
   | { type: "card"; kicker?: string; text: string; accent?: string; mark?: Mark; transition?: string }
@@ -67,13 +71,14 @@ const BASE: Record<string, (s: any) => number> = {
   hook: (s) => hookChunks(s.text).length * HOOK_BEAT + 36,
   change: () => 180,
   cta: (s) => 140 + Math.min(50, words(s.text + " " + (s.accent || "")) * 3),
+  layout: (s) => Math.round(layoutSeconds(s) * 30),
 };
 const sceneLen = (s: Scene, k: number) => Math.round((BASE[s.type]?.(s) ?? 140) * k);
 
 // Bold reels alternate between a soft transition (scenes overlap) and a light-leak overlay (no overlap).
 // The other designs always use their own transition.
 const isLeakCut = (i: number, design: Design = "bold") => design === "bold" && i % 2 === 1;
-const transitionFrames = (design: Design = "bold", k = 1) => Math.round((design === "cinematic" ? 40 : T) * k);
+const transitionFrames = (design: Design = "bold", k = 1) => Math.round((design === "cinematic" ? 40 : design === "free" ? 24 : T) * k);
 /*
  * Cutting on the beat: each scene's length is nudged (a little shorter or longer than its reading time)
  * so the moment the next scene appears lands on a beat of the reel's music. Beats come from
@@ -172,7 +177,7 @@ const ReelSfx: React.FC<{ list: Scene[]; lens: number[]; k: number; tFrames: num
       // each design has its own sound for a new scene
       if (design === "bold") cues.push({ at: isLeakCut(i, design) ? start - 8 * k : start, file: "whoosh.wav", volume: 0.16 });
       if (design === "editorial") cues.push({ at: start, file: "page-turn.wav", volume: 0.28 });
-      if (design === "notes") cues.push({ at: start, file: "whoosh.wav", volume: 0.08 });
+      if (design === "notes" || design === "free") cues.push({ at: start, file: "whoosh.wav", volume: 0.08 });
     }
     if (design === "bold") cues.push(...sceneCues(s, start, k));
     if (design === "notes") cues.push(...notesMessageTimes(s).map((t) => ({ at: start + t * k, file: "switch.wav", volume: 0.22 })));
@@ -191,8 +196,23 @@ const ReelSfx: React.FC<{ list: Scene[]; lens: number[]; k: number; tFrames: num
 const designPresentation = (design: Design) => (design === "cinematic" ? fade() : slide({ direction: "from-right" }));
 
 /** One scene drawn by a whole-reel design (everything except bold). */
+/** Free reels choose a transition per scene (calm ones only). */
+const freePresentation = (name: string | undefined, i: number) => {
+  const n = name || ["fade", "slide-up", "wipe-left", "fade", "iris"][i % 5];
+  if (n === "slide-left") return slide({ direction: "from-right" });
+  if (n === "slide-right") return slide({ direction: "from-left" });
+  if (n === "slide-up") return slide({ direction: "from-bottom" });
+  if (n === "slide-down") return slide({ direction: "from-top" });
+  if (n === "wipe-left") return wipe({ direction: "from-right" });
+  if (n === "wipe-right") return wipe({ direction: "from-left" });
+  if (n === "wipe-up") return wipe({ direction: "from-bottom" });
+  if (n === "iris") return iris({ width: 1080, height: 1920 });
+  if (n === "clock") return clockWipe({ width: 1080, height: 1920 });
+  return fade();
+};
+
 const DesignScene: React.FC<{ design: Design; s: Scene; i: number; len: number }> = ({ design, s, i, len }) =>
-  design === "notes" ? <NotesScene s={s} /> : design === "editorial" ? <EditorialScene s={s} i={i} /> : <CinematicScene s={s} i={i} len={len} />;
+  design === "free" ? <FreeScene s={toLayout(s, i)} i={i} len={len} /> : design === "notes" ? <NotesScene s={s} /> : design === "editorial" ? <EditorialScene s={s} i={i} /> : <CinematicScene s={s} i={i} len={len} />;
 
 const presentationFor = (name: string | undefined, i: number) => {
   const n = name || ["fade", "slide", "fade", "wipe"][i % 4];
@@ -435,7 +455,7 @@ export const StoryReel: React.FC<StoryReelProps> = (p) => {
   const sparkles = p.sparkles !== false;
   const scenes = (p.scenes || []).filter((s) => s && BASE[s.type]);
   const list = scenes.length ? scenes : ([{ type: "outro" }] as Scene[]);
-  const design: Design = (["notes", "editorial", "cinematic"] as Design[]).includes(p.design as Design) ? (p.design as Design) : "bold";
+  const design: Design = (["notes", "editorial", "cinematic", "free"] as Design[]).includes(p.design as Design) ? (p.design as Design) : "bold";
   const tFrames = transitionFrames(design, k);
   const lens = sceneLengths(list, k, design, p.music);
   const tints = [C.rose, C.peach, C.rose, C.berry];
@@ -454,7 +474,7 @@ export const StoryReel: React.FC<StoryReelProps> = (p) => {
                   </TransitionSeries.Sequence>
                 );
                 if (i === 0) return [seq];
-                return [<TransitionSeries.Transition key={`t${i}`} presentation={designPresentation(design) as any} timing={linearTiming({ durationInFrames: tFrames })} />, seq];
+                return [<TransitionSeries.Transition key={`t${i}`} presentation={(design === "free" ? freePresentation(s.transition, i) : designPresentation(design)) as any} timing={linearTiming({ durationInFrames: tFrames })} />, seq];
               })}
             </TransitionSeries>
           </FontGate>
