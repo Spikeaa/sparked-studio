@@ -17,6 +17,7 @@ Everything runs on this computer. Claude writes the posts using Anna's own Claud
 2. Double-click **`Install Sparked Studio.bat`**. It:
    - checks Node.js, Git and Claude
    - installs the studio's parts (a few minutes the first time)
+   - downloads the video renderer (about 130 MB), so her first Create doesn't wait for it
    - adds a **Sparked Studio** icon to the desktop and Start menu
    - makes the studio start quietly with the computer
 3. Open it from the desktop icon. It opens in its own window, without browser bars.

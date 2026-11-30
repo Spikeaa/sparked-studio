@@ -32,15 +32,27 @@ else { Say "  !   Claude isn't installed yet. Install the Claude desktop app and
 # 4. The studio's parts
 if (-not (Test-Path "$root\node_modules\remotion")) {
   Say "`n  Installing the studio's parts (a few minutes the first time)..."
-  npm install --no-audit --no-fund
-  if ($LASTEXITCODE -ne 0) { Stop-With "Installing the parts failed. Check the internet connection and run this again." }
+  # npm prints harmless warnings on its error stream; Windows PowerShell would treat those as fatal, so judge by its exit code instead
+  $ErrorActionPreference = "Continue"
+  npm install --no-audit --no-fund 2>&1 | ForEach-Object { "$_" } | Out-Host
+  $code = $LASTEXITCODE
+  $ErrorActionPreference = "Stop"
+  if ($code -ne 0) { Stop-With "Installing the parts failed. Check the internet connection and run this again." }
 }
 Say "  OK  Studio parts" Green
+
+# 5. The browser that draws the videos (about 130 MB, downloaded now so her first Create doesn't wait for it)
+$ErrorActionPreference = "Continue"
+npx remotion browser ensure 2>&1 | Select-Object -Last 1 | ForEach-Object { "    $_" } | Out-Host
+$code = $LASTEXITCODE
+$ErrorActionPreference = "Stop"
+if ($code -ne 0) { Stop-With "Downloading the video renderer failed. Check the internet connection and run this again." }
+Say "  OK  Video renderer" Green
 New-Item -ItemType Directory -Force "$root\data" | Out-Null
 
 if ($CheckOnly) { Say "`nChecks passed. (Check-only: no icons added.)`n" Magenta; exit 0 }
 
-# 5. Icons
+# 6. Icons
 $shell = New-Object -ComObject WScript.Shell
 $icon = "$root\app\img\icon.ico"
 function Add-Shortcut($folder, $name, $script, $description) {
