@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sparked Studio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23B2345E'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='white'>♥</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <aside>
+    <div class="logo"><div class="mark">♥</div><div><b>Sparked Studio</b><small>Content for Anna</small></div></div>
+    <nav id="nav">
+      <a data-view="create" class="on"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Create</span></a>
+      <a data-view="review"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 4v16"/></svg>Review</span><span class="pill" id="n-review" hidden></span></a>
+      <a data-view="approved"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Approved</span><span class="count-badge" id="n-approved"></span></a>
+      <a data-view="calendar"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</span></a>
+      <a data-view="voice"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg>Voice of Anna</span></a>
+      <a data-view="business"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>My business</span></a>
+      <a data-view="media"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>My media</span></a>
+      <a data-view="style"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>My style</span></a>
+      <a data-view="settings"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</span><span class="pill test-pill" id="n-test" hidden>Test</span></a>
+      <a class="disabled"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Performance</span><span class="soon">Soon</span></a>
+    </nav>
+    <div class="bears" aria-hidden="true">
+      <svg viewBox="0 0 220 185" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <path id="heart" d="M0 7 C-10 0 -14 -8 -8 -12.5 C-4 -15 0 -12.5 0 -9 C0 -12.5 4 -15 8 -12.5 C14 -8 10 0 0 7 Z" />
+          <radialGradient id="hg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#F7B7C6" /><stop offset="1" stop-color="#D9577E" /></radialGradient>
+        </defs>
+        <!-- floating hearts -->
+        <g class="float"><use href="#heart" transform="translate(110 26) scale(1.25)" fill="url(#hg)" /></g>
+        <g class="float b"><use href="#heart" transform="translate(52 34) scale(.6)" fill="#F2A07B" opacity=".9" /></g>
+        <g class="float c"><use href="#heart" transform="translate(172 30) scale(.7)" fill="#CE7E98" opacity=".9" /></g>
+
+        <g class="sway">
+          <!-- bodies -->
+          <ellipse cx="80" cy="142" rx="36" ry="31" fill="#C98F62" />
+          <ellipse cx="80" cy="148" rx="21" ry="18" fill="#EFCFAE" />
+          <ellipse cx="140" cy="142" rx="36" ry="31" fill="#E2AE86" />
+          <ellipse cx="140" cy="148" rx="21" ry="18" fill="#F6DFC6" />
+          <!-- feet -->
+          <ellipse cx="60" cy="170" rx="14" ry="9" fill="#B97E52" /><ellipse cx="60" cy="171" rx="7" ry="4.5" fill="#EFCFAE" />
+          <ellipse cx="98" cy="172" rx="13" ry="8.5" fill="#B97E52" /><ellipse cx="98" cy="173" rx="6.5" ry="4.2" fill="#EFCFAE" />
+          <ellipse cx="122" cy="172" rx="13" ry="8.5" fill="#D29A70" /><ellipse cx="122" cy="173" rx="6.5" ry="4.2" fill="#F6DFC6" />
+          <ellipse cx="160" cy="170" rx="14" ry="9" fill="#D29A70" /><ellipse cx="160" cy="171" rx="7" ry="4.5" fill="#F6DFC6" />
+          <!-- hugging arms -->
+          <ellipse cx="121" cy="127" rx="27" ry="10" fill="#C98F62" transform="rotate(-14 121 127)" />
+          <circle cx="145" cy="121" r="9" fill="#B97E52" />
+          <ellipse cx="99" cy="137" rx="27" ry="10" fill="#E2AE86" transform="rotate(14 99 137)" />
+          <circle cx="75" cy="131" r="9" fill="#D29A70" />
+
+          <!-- left bear head -->
+          <g transform="rotate(8 78 82)">
+            <circle cx="52" cy="54" r="15" fill="#C98F62" /><circle cx="52" cy="54" r="8" fill="#EFCFAE" />
+            <circle cx="104" cy="50" r="15" fill="#C98F62" /><circle cx="104" cy="50" r="8" fill="#EFCFAE" />
+            <circle cx="78" cy="82" r="34" fill="#C98F62" />
+            <ellipse cx="82" cy="94" rx="15" ry="11.5" fill="#EFCFAE" />
+            <ellipse cx="82" cy="88.5" rx="6" ry="4.5" fill="#3B2A2A" />
+            <path d="M82 93 q-4 6 -8 2 M82 93 q4 6 8 2" fill="none" stroke="#3B2A2A" stroke-width="2" stroke-linecap="round" />
+            <path d="M63 78 q5 -6 10 0 M89 76 q5 -6 10 0" fill="none" stroke="#3B2A2A" stroke-width="3" stroke-linecap="round" />
+            <ellipse cx="61" cy="92" rx="6.5" ry="4" fill="#F2A0A8" opacity=".75" />
+            <ellipse cx="103" cy="90" rx="6.5" ry="4" fill="#F2A0A8" opacity=".75" />
+          </g>
+          <!-- right bear head -->
+          <g transform="rotate(-8 142 82)">
+            <circle cx="116" cy="50" r="15" fill="#E2AE86" /><circle cx="116" cy="50" r="8" fill="#F6DFC6" />
+            <circle cx="168" cy="54" r="15" fill="#E2AE86" /><circle cx="168" cy="54" r="8" fill="#F6DFC6" />
+            <circle cx="142" cy="82" r="34" fill="#E2AE86" />
+            <ellipse cx="138" cy="94" rx="15" ry="11.5" fill="#F6DFC6" />
+            <ellipse cx="138" cy="88.5" rx="6" ry="4.5" fill="#3B2A2A" />
+            <path d="M138 93 q-4 6 -8 2 M138 93 q4 6 8 2" fill="none" stroke="#3B2A2A" stroke-width="2" stroke-linecap="round" />
+            <path d="M121 76 q5 -6 10 0 M147 78 q5 -6 10 0" fill="none" stroke="#3B2A2A" stroke-width="3" stroke-linecap="round" />
+            <ellipse cx="117" cy="90" rx="6.5" ry="4" fill="#F2A0A8" opacity=".75" />
+            <ellipse cx="159" cy="92" rx="6.5" ry="4" fill="#F2A0A8" opacity=".75" />
+            <!-- little bow -->
+            <path d="M160 40 l-10 -7 v14 z M160 40 l10 -7 v14 z" fill="#CE7E98" />
+            <circle cx="160" cy="40" r="3.5" fill="#B2345E" />
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="acct"><div class="av">A</div><div><b>Anna</b><span>@sparked_connection</span></div></div>
+  </aside>
+
+  <main id="main"></main>
+
+  <div id="modal" class="modal" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

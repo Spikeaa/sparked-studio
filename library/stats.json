@@ -1,0 +1,185 @@
+[
+  {
+    "id": "marriage-age-2023",
+    "fact": "In 2023 the median age at marriage (opposite-sex couples) in England and Wales was 34.8 for men and 33.0 for women.",
+    "value": "33.0",
+    "unit": "years",
+    "label": "median age a woman marries (England & Wales, 2023)",
+    "source": "ONS, Marriages in England and Wales: 2023",
+    "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/marriagecohabitationandcivilpartnerships/bulletins/marriagesinenglandandwalesprovisional/latest",
+    "chart": {
+      "kind": "bars",
+      "unit": "years",
+      "bars": [
+        {
+          "label": "Men",
+          "value": 34.8
+        },
+        {
+          "label": "Women",
+          "value": 33
+        }
+      ]
+    }
+  },
+  {
+    "id": "first-marriage-age-2022",
+    "fact": "In 2022 the median age at first opposite-sex marriage was 32.7 for men (the highest on record) and 31.2 for women.",
+    "value": "32.7",
+    "unit": "years",
+    "label": "median age men first marry (England & Wales, 2022), highest on record",
+    "source": "ONS, Marriages in England and Wales: 2021 and 2022",
+    "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/marriagecohabitationandcivilpartnerships/bulletins/marriagesinenglandandwalesprovisional/2021and2022",
+    "chart": {
+      "kind": "bars",
+      "unit": "years",
+      "bars": [
+        {
+          "label": "Men",
+          "value": 32.7
+        },
+        {
+          "label": "Women",
+          "value": 31.2
+        }
+      ]
+    }
+  },
+  {
+    "id": "marriages-fall-2023",
+    "fact": "Marriages and civil partnerships in England and Wales fell 8.6% from 2022 to 2023, to 231,949.",
+    "value": "8.6",
+    "unit": "%",
+    "label": "fall in marriages from 2022 to 2023 (England & Wales)",
+    "source": "ONS, Marriages in England and Wales: 2023",
+    "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/marriagecohabitationandcivilpartnerships/bulletins/marriagesinenglandandwalesprovisional/latest"
+  },
+  {
+    "id": "divorce-duration-2025",
+    "fact": "In 2025 the median length of an opposite-sex marriage ending in divorce was 13.0 years, the longest since records began in 1963 (the low was 8.9 years in 1985).",
+    "value": "13.0",
+    "unit": "years",
+    "label": "median length of a marriage ending in divorce (2025), longest since 1963",
+    "source": "ONS, Divorces in England and Wales: 2024 and 2025",
+    "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/divorce/bulletins/divorcesinenglandandwales/2024and2025",
+    "chart": {
+      "kind": "line",
+      "unit": "years",
+      "points": [
+        {
+          "label": "1985",
+          "value": "8.9"
+        },
+        {
+          "label": "2025",
+          "value": "13.0"
+        }
+      ]
+    }
+  },
+  {
+    "id": "divorces-2025",
+    "fact": "There were 105,002 divorces in England and Wales in 2025, well below the roughly 150,000 a year seen in the 1980s, 1990s and early 2000s.",
+    "value": "105,002",
+    "unit": "",
+    "label": "divorces in England & Wales in 2025, down from about 150,000 a year in the 1990s",
+    "source": "ONS, Divorces in England and Wales: 2024 and 2025",
+    "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/divorce/bulletins/divorcesinenglandandwales/2024and2025",
+    "chart": {
+      "kind": "bars",
+      "unit": "",
+      "bars": [
+        {
+          "label": "A typical year in the 1990s (approx.)",
+          "value": 150000
+        },
+        {
+          "label": "2025",
+          "value": 105002
+        }
+      ]
+    }
+  },
+  {
+    "id": "divorce-rate-2025",
+    "fact": "The opposite-sex divorce rate in 2025 was 8.4 per 1,000 married people in England and Wales.",
+    "value": "8.4",
+    "unit": "per 1,000",
+    "label": "married people who divorced in 2025, per 1,000",
+    "source": "ONS, Divorces in England and Wales: 2024 and 2025",
+    "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/divorce/bulletins/divorcesinenglandandwales/2024and2025"
+  },
+  {
+    "id": "living-alone-2024",
+    "fact": "8.4 million people lived alone in the UK in 2024, up 11% from 7.6 million in 2014. About 4.1 million of them were under 65.",
+    "value": "8.4",
+    "unit": "million",
+    "label": "people living alone in the UK (2024), up 11% in ten years",
+    "source": "ONS, Families and households in the UK: 2024",
+    "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/families/bulletins/familiesandhouseholds/2024",
+    "chart": {
+      "kind": "line",
+      "unit": "million",
+      "points": [
+        {
+          "label": "2014",
+          "value": "7.6"
+        },
+        {
+          "label": "2024",
+          "value": "8.4"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mothers-age-2024",
+    "fact": "The average age of mothers in England and Wales was 31.0 in 2024, up from 29.0 in 2004. London had the highest at 32.5.",
+    "value": "31.0",
+    "unit": "years",
+    "label": "average age of mothers in England & Wales (2024), up from 29.0 in 2004",
+    "source": "ONS, Births in England and Wales: 2024",
+    "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths",
+    "chart": {
+      "kind": "line",
+      "unit": "years",
+      "points": [
+        {
+          "label": "2004",
+          "value": "29.0"
+        },
+        {
+          "label": "2024",
+          "value": "31.0"
+        }
+      ]
+    }
+  },
+  {
+    "id": "london-mothers-age-2024",
+    "fact": "London mothers had the highest average age in England and Wales in 2024: 32.5 years.",
+    "value": "32.5",
+    "unit": "years",
+    "label": "average age of mothers in London (2024), the highest region",
+    "source": "ONS, Births in England and Wales: 2024",
+    "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths",
+    "chart": {
+      "kind": "bars",
+      "unit": "years",
+      "bars": [
+        {
+          "label": "North East",
+          "value": 30
+        },
+        {
+          "label": "England & Wales",
+          "value": 31
+        },
+        {
+          "label": "London",
+          "value": 32.5
+        }
+      ]
+    }
+  }
+]

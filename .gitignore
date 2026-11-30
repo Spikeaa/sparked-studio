@@ -1,0 +1,7 @@
+node_modules/
+data/
+*.log
+.DS_Store
+footage-src/
+public/photos/mine-*
+public/videos/mine-*

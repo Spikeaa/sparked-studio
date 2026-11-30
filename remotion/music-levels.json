@@ -1,0 +1,42 @@
+{
+ "1028.mp3": {
+  "volume": 2.07,
+  "start": 0
+ },
+ "1081.mp3": {
+  "volume": 2.92,
+  "start": 0
+ },
+ "37.mp3": {
+  "volume": 0.45,
+  "start": 0.5
+ },
+ "43.mp3": {
+  "volume": 0.42,
+  "start": 0
+ },
+ "493.mp3": {
+  "volume": 0.53,
+  "start": 0
+ },
+ "599.mp3": {
+  "volume": 0.73,
+  "start": 1
+ },
+ "601.mp3": {
+  "volume": 0.72,
+  "start": 2.5
+ },
+ "659.mp3": {
+  "volume": 1.45,
+  "start": 0
+ },
+ "672.mp3": {
+  "volume": 0.83,
+  "start": 0.5
+ },
+ "854.mp3": {
+  "volume": 0.97,
+  "start": 0
+ }
+}

@@ -1,0 +1,186 @@
+[
+  {
+    "id": "quote-photo",
+    "kind": "image",
+    "pillars": [
+      "quote",
+      "self-love"
+    ],
+    "use": "Inspirational quote over a moody photo. Short and punchy.",
+    "props": {
+      "kicker": "2-4 word label, e.g. 'A reminder'",
+      "lead": "first part of the quote, max 45 characters",
+      "accent": "the emotional ending in italics, max 22 characters",
+      "photo": "file name from the photo library (portrait photos work best)"
+    }
+  },
+  {
+    "id": "quote-cream",
+    "kind": "image",
+    "pillars": [
+      "quote",
+      "self-love"
+    ],
+    "use": "Soft cream quote card with a short reflective paragraph. Good for self-love.",
+    "props": {
+      "kicker": "2-5 word label, e.g. 'A note on self-love'",
+      "lead": "first sentence, max 45 characters",
+      "accent": "second sentence in italics, max 32 characters",
+      "body": "one or two warm sentences, max 160 characters"
+    }
+  },
+  {
+    "id": "advice-list",
+    "kind": "image",
+    "pillars": [
+      "advice"
+    ],
+    "use": "Numbered relationship or dating advice, 3 or 4 points.",
+    "props": {
+      "kicker": "2-3 word label, e.g. 'First-date advice'",
+      "titleLead": "start of title, e.g. '3 quiet'",
+      "titleAccent": "the highlighted words, e.g. 'green flags'",
+      "titleTail": "end of title, e.g. 'on a first date'",
+      "items": "array of 3-4 objects { title: max 32 characters, body: max 80 characters }"
+    }
+  },
+  {
+    "id": "stat-card",
+    "kind": "image",
+    "pillars": [
+      "stat"
+    ],
+    "use": "One statistic from the stats library, with the why behind it and a gentle takeaway.",
+    "props": {
+      "kicker": "2-4 word label, e.g. 'Love, in numbers'",
+      "statLead": "sentence leading into the number, max 65 characters",
+      "value": "the number exactly as in the stats library",
+      "unit": "unit, e.g. 'years', '%', 'million' (can be empty)",
+      "why": "the insight: why this is happening and what it means for finding love, in Anna's voice, max 180 characters",
+      "takeaway": "short italic closing line, max 50 characters",
+      "source": "source exactly as in the stats library"
+    }
+  },
+  {
+    "id": "client-seeking",
+    "kind": "image",
+    "pillars": [
+      "client"
+    ],
+    "use": "Anna is looking for a partner for one of her clients. Discreet, no names, no photos of the client.",
+    "props": {
+      "headline": "e.g. 'Looking for a kind, curious man', max 36 characters",
+      "accent": "italic second line, e.g. 'for a wonderful client.', max 28 characters",
+      "about": "array of 3 short facts about the client, max 40 characters each",
+      "lookingFor": "array of 3 short points about who they want, max 40 characters each",
+      "cta": "short call to action, e.g. 'Know someone? Message me'"
+    }
+  },
+  {
+    "id": "event-flyer",
+    "kind": "image",
+    "pillars": [
+      "event"
+    ],
+    "use": "An event Anna is hosting. Use ONLY the details she gave: never invent a date, time, place, price or link.",
+    "props": {
+      "kicker": "2-3 words, e.g. 'You're invited' or 'Join me'",
+      "title": "the event name, max 34 characters",
+      "accent": "an italic line that sells the feeling, max 32 characters (optional)",
+      "date": "exactly as she gave it, e.g. 'Friday 12 December'",
+      "time": "e.g. '7pm' (empty if not given)",
+      "place": "venue and area, max 42 characters (empty if not given)",
+      "price": "price or what's included, max 42 characters (empty if not given)",
+      "cta": "how to book, max 34 characters, e.g. 'Book: sparkedconnection.co.uk' (only a link she gave)",
+      "photo": "file name from the photo library that suits the event"
+    }
+  },
+  {
+    "id": "testimonial-card",
+    "kind": "image",
+    "pillars": [
+      "testimonial"
+    ],
+    "use": "A real client's words about Anna. ONLY from the TESTIMONIALS list, quoted exactly (you may shorten with '…'). Never invent a testimonial.",
+    "props": {
+      "kicker": "2-3 words, e.g. 'Kind words' or 'From a client'",
+      "quote": "the testimonial, copied exactly (shorten only with '…'), max ~220 characters",
+      "who": "exactly as given in the list, e.g. 'S., 41, Islington'",
+      "note": "optional short context, max 30 characters, only if it's in the testimonial or business facts",
+      "photo": "optional: a calm photo from the library with no recognisable faces",
+      "testimonialId": "the id of the testimonial used"
+    }
+  },
+  {
+    "id": "carousel",
+    "kind": "image",
+    "pages": true,
+    "pillars": [
+      "advice",
+      "self-love",
+      "dates",
+      "stat",
+      "quote"
+    ],
+    "use": "A swipeable carousel (Instagram, LinkedIn, Facebook, TikTok photos): a cover, then one idea per slide, then a save/share slide. The format that gets the most saves. Great for advice, date ideas, myths vs truths, signs, steps.",
+    "props": {
+      "kicker": "2-4 word label for the cover, e.g. 'Before your first date'",
+      "title": "cover title, max 30 characters, e.g. '5 quiet signs'",
+      "accent": "italic second line on the cover, max 26 characters, e.g. 'it could be love'",
+      "items": "array of 3-6 slides, each {\"title\": max 40 characters, \"body\": one or two sentences, max 140 characters}. One clear idea per slide",
+      "cta": "the last slide, max 34 characters, e.g. 'Save this for your next date'",
+      "photo": "cover photo from the photo library"
+    }
+  },
+  {
+    "id": "calm-stat-reel",
+    "kind": "reel",
+    "seconds": 21,
+    "pillars": [
+      "stat"
+    ],
+    "use": "Slow, calm 21-second reel: a gentle question, one statistic, the why, then a takeaway over a photo.",
+    "props": {
+      "hook": "gentle opening question, max 50 characters",
+      "statLead": "sentence leading into the number, max 65 characters",
+      "value": "the number exactly as in the stats library",
+      "unit": "unit (can be empty)",
+      "why": "the insight in Anna's voice, max 120 characters",
+      "takeaway": "short closing line, max 50 characters",
+      "source": "source exactly as in the stats library",
+      "photos": "array of 1-4 photo file names from the library (different moods work well; the first one is used most)"
+    },
+    "retired": true
+  },
+  {
+    "id": "quote-reel",
+    "kind": "reel",
+    "seconds": 12,
+    "pillars": [
+      "quote",
+      "self-love"
+    ],
+    "use": "Slow 12-second reel: a photo drifting gently while a quote fades in.",
+    "props": {
+      "kicker": "2-4 word label",
+      "lead": "first part of the quote, max 45 characters",
+      "accent": "italic ending, max 22 characters",
+      "photos": "array of 1-4 photo file names from the library (different moods work well; the first one is used most)"
+    },
+    "retired": true
+  },
+  {
+    "id": "story-reel",
+    "kind": "reel",
+    "seconds": "20-35",
+    "pillars": [
+      "any"
+    ],
+    "use": "The reel format. You build each reel as a short storyboard of 4-6 scenes, so every reel has its own structure and motion.",
+    "props": {
+      "scenes": "array of 4-6 scene objects (see SCENE TYPES). Always end with {\"type\":\"outro\"}.",
+      "source": "source of any statistic shown, exactly as in the stats library (empty if no statistic)",
+      "music": "a file name from the MUSIC LIBRARY that suits the mood"
+    }
+  }
+]

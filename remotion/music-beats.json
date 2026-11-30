@@ -1,0 +1,72 @@
+{
+  "1028.mp3": {
+    "bpm": 100,
+    "period": 0.6,
+    "offset": 0.035,
+    "confidence": 5.36,
+    "clarity": 1.6
+  },
+  "1081.mp3": {
+    "bpm": 70,
+    "period": 0.8573,
+    "offset": 0.372,
+    "confidence": 7.08,
+    "clarity": 1.35
+  },
+  "37.mp3": {
+    "bpm": 70,
+    "period": 0.8573,
+    "offset": 0.789,
+    "confidence": 5.89,
+    "clarity": 1.28
+  },
+  "43.mp3": {
+    "bpm": 80,
+    "period": 0.75,
+    "offset": 0.113,
+    "confidence": 4.54,
+    "clarity": 1.42
+  },
+  "493.mp3": {
+    "bpm": 70,
+    "period": 0.8573,
+    "offset": 0.104,
+    "confidence": 2.5,
+    "clarity": 1.59
+  },
+  "599.mp3": {
+    "bpm": 86.9,
+    "period": 0.6901,
+    "offset": 0.244,
+    "confidence": 7.03,
+    "clarity": 1.1
+  },
+  "601.mp3": {
+    "bpm": 84,
+    "period": 0.7142,
+    "offset": 0.662,
+    "confidence": 3.93,
+    "clarity": 1.21
+  },
+  "659.mp3": {
+    "bpm": 90,
+    "period": 0.6669,
+    "offset": 0.522,
+    "confidence": 2.63,
+    "clarity": 1.23
+  },
+  "672.mp3": {
+    "bpm": 72.1,
+    "period": 0.8327,
+    "offset": 0.801,
+    "confidence": 4.54,
+    "clarity": 1.19
+  },
+  "854.mp3": {
+    "bpm": 70,
+    "period": 0.8573,
+    "offset": 0.232,
+    "confidence": 4.89,
+    "clarity": 1.13
+  }
+}
